@@ -45,7 +45,7 @@ h1{font:700 clamp(24px,4vw,34px)/1.1 Unbounded,sans-serif;margin:0 0 6px}
 [hidden]{display:none!important}
 .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px -22px #0006}
 .add{padding:18px;display:grid;gap:14px;max-width:640px}
-.add textarea{min-height:100px;resize:vertical}
+.add textarea{min-height:64px;resize:vertical}
 input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
 input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .lab{font-size:14px;color:var(--muted);margin:0 0 6px}
@@ -157,7 +157,8 @@ main{padding-top:18px}
   <h1 id="addTitle">Новая идея</h1>
   <p class="sub" id="addSub"></p>
   <form class="add card" id="addForm" autocomplete="off" novalidate>
-    <textarea id="fRaw" placeholder="Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…" aria-label="Идея"></textarea>
+    <div><p class="lab">Название</p><input id="fTitle" autocapitalize="sentences" placeholder="Например: каток на Стадионе Народовом" aria-label="Название"></div>
+    <div><p class="lab">Описание (необязательно)</p><textarea id="fRaw" rows="2" placeholder="Детали, мысли, что взять с собой…" aria-label="Описание"></textarea></div>
     <div id="fWhereWrap"><p class="lab">Где</p><input id="fWhere" autocapitalize="sentences" placeholder="Адрес или ссылка Google Maps" aria-label="Где: адрес или ссылка Google Maps"></div>
     <div><p class="lab">Ссылки</p><div class="links" id="fLinks"></div></div>
     <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
@@ -192,7 +193,7 @@ main{padding-top:18px}
 <div class="over" id="edit"><form class="sheet" id="editForm" novalidate>
   <h2>Изменить идею</h2>
   <label>Название<input id="eTitle"></label>
-  <label>Описание<textarea id="eRaw" rows="3"></textarea></label>
+  <label>Описание (необязательно)<textarea id="eRaw" rows="3"></textarea></label>
   <div id="eWhereWrap"><p class="lab">Где</p><input id="eAddr" autocapitalize="sentences" placeholder="Адрес или ссылка Google Maps" aria-label="Где: адрес или ссылка Google Maps"></div>
   <div><p class="lab">Ссылки</p><div class="links" id="eLinks"></div></div>
   <div><p class="lab">Фото-пример</p><div class="covrow"><img id="eCovPrev" class="covprev" alt="" hidden><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="eCovTxt">Выбрать</span><input id="eCovIn" type="file" accept="image/*"></label><button type="button" id="eCovRm" hidden>Убрать</button></div></div>
@@ -211,7 +212,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 13 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 14 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -251,8 +252,8 @@ const SEAS=[['Зима','snow'],['Весна','flower'],['Лето','sun'],['О�
 const WHO=[['Владислав','heart'],['Алёна','heart']];
 const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart']];
 const M={
- plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
- gift:{cats:GCATS,seas:false,addTitle:'Идея подарка',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники, тот чайник из витрины, книга…',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
+ plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
+ gift:{cats:GCATS,seas:false,addTitle:'Идея подарка',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники Sony',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
 };
 let mode='plan';
 const kindOf=it=>it.kind==='gift'?'gift':'plan';
@@ -334,7 +335,7 @@ function route(){
 }
 function applyMode(){
   const c=M[mode];
-  $('#addTitle').textContent=c.addTitle;$('#addSub').textContent=c.addSub;$('#fRaw').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
+  $('#addTitle').textContent=c.addTitle;$('#addSub').textContent=c.addSub;$('#fTitle').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
   $('#listTitle').textContent=c.listTitle;$('#topTitle').textContent=c.listTitle;
   $('#fCatLab').textContent=c.catLab;$('#eCatLab').textContent=c.catLab;$('#fWhereWrap').hidden=!c.seas;$('#eWhereWrap').hidden=!c.seas;
   $('#fSeaWrap').hidden=!c.seas;$('#eSeaWrap').hidden=!c.seas;
@@ -473,8 +474,10 @@ async function uploadPhotos(id,files,report){
 $('#addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;
   if(!API||!key){load();return;}
-  const raw=$('#fRaw').value.trim();
-  let links=[...new Set(readLinks('#fLinks').concat(raw.match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
+  let title=$('#fTitle').value.trim(),raw=$('#fRaw').value.trim();
+  let links=[...new Set(readLinks('#fLinks').concat((title+' '+raw).match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
+  title=title.replace(/https?:\/\/\S+/g,'').trim();
+  if(raw===title)raw='';
   let address='';
   if(M[mode].seas){
     const w=$('#fWhere').value.trim();
@@ -483,12 +486,12 @@ $('#addForm').addEventListener('submit',async ev=>{
     links=links.filter(l=>l!==address);
   }
   const link=links.join('\n');
-  if(!raw&&!link&&!address){setMsg('Напиши пару слов или вставь ссылку.',true);return;}
+  if(!title&&!raw&&!link&&!address){setMsg('Напиши название или вставь ссылку.',true);return;}
   busy=true;const btn=$('#addBtn');btn.disabled=true;setMsg('Сохраняю…');
   const file=($('#fPhoto').files||[])[0];
   try{
     let cover='';if(file){setMsg('Сжимаю фото…');cover=await makeCover(file);setMsg('Сохраняю…');}
-    const j=await apiPost({action:'add',item:{raw,link,address,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
+    const j=await apiPost({action:'add',item:{title,raw,link,address,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
     putItem(j.item);
     $('#addForm').reset();renderLinks('#fLinks',[]);$('#fPhotoTxt').textContent='Фото-пример';$('#fCovPrev').hidden=true;setDefaults();renderPick('addCat');renderPick('addSea');
     setMsg(M[mode].ok);
@@ -523,7 +526,7 @@ $('#list').addEventListener('click',e=>{
   if(act==='menu'){menuId=menuId===id?'':id;confirmDel='';}
   if(act==='toggle'){menuId='';const done=it.status!=='done';upd(id,{status:done?'done':'want',doneAt:done?Date.now():0});return;}
   if(act==='photo'){menuId='';photoId=id;$('#photoPick').click();}
-  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=it.raw||'';renderLinks('#eLinks',linksOf(it));eCover=null;showECover(covOf(it));$('#eAddr').value=it.address||'';$('#eMsg').textContent='';
+  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=noteOf(it);renderLinks('#eLinks',linksOf(it));eCover=null;showECover(covOf(it));$('#eAddr').value=it.address||'';$('#eMsg').textContent='';
     pk.eCat=it.category||'';pk.eSea=it.season||'';renderPick('eCat');renderPick('eSea');$('#edit').classList.add('open');}
   if(act==='del'){
     if(confirmDel!==id){confirmDel=id;render();return;}
@@ -551,7 +554,8 @@ $('#editForm').addEventListener('submit',e=>{
     else{const mp=links.find(isMaps);if(mp)address=mp;}
     links=links.filter(l=>l!==address);
   }
-  const f={title:$('#eTitle').value.trim(),raw:$('#eRaw').value.trim(),link:links.join('\n'),address,category:pk.eCat,season:M[mode].seas?pk.eSea:'',needsSort:false};
+  const eT=$('#eTitle').value.trim(),eR=$('#eRaw').value.trim();
+  const f={title:eT,raw:eR===eT?'':eR,link:links.join('\n'),address,category:pk.eCat,season:M[mode].seas?pk.eSea:'',needsSort:false};
   if(eCover!==null)f.cover=eCover;
   $('#edit').classList.remove('open');upd(id,f);
 });
