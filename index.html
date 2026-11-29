@@ -212,7 +212,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 14 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 15 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -369,7 +369,8 @@ function titleOf(it){
   if(first)return first;
   const l=linksOf(it)[0];return l?plat(l):'Без названия';
 }
-function noteOf(it){const raw=String(it.raw||'').trim();if(it.title)return raw===String(it.title).trim()?'':raw;return raw.split('\n').slice(1).join('\n').trim();}
+const same=(a,b)=>String(a||'').replace(/\s+/g,' ').trim()===String(b||'').replace(/\s+/g,' ').trim();
+function noteOf(it){const raw=String(it.raw||'').trim();if(it.title)return same(raw,it.title)?'':raw;return raw.split('\n').slice(1).join('\n').trim();}
 function hostOf(l){try{return l?new URL(l).hostname.replace(/^www\./,''):'';}catch(e){return '';}}
 const linksOf=it=>[...new Set(String(it.link||'').split(/\s+/).map(https).filter(Boolean))];
 function plat(l){
@@ -397,7 +398,7 @@ document.addEventListener('click',e=>{
 });
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 function row(it){
-  const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',mapHref=mapUrl||(it.address&&kindOf(it)==='plan'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(it.address)):''),links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
+  const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',mapHref=mapUrl,links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
   const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
   const meta=[];
   if(it.category)meta.push(esc(it.category));
@@ -477,7 +478,7 @@ $('#addForm').addEventListener('submit',async ev=>{
   let title=$('#fTitle').value.trim(),raw=$('#fRaw').value.trim();
   let links=[...new Set(readLinks('#fLinks').concat((title+' '+raw).match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
   title=title.replace(/https?:\/\/\S+/g,'').trim();
-  if(raw===title)raw='';
+  if(same(raw,title))raw='';
   let address='';
   if(M[mode].seas){
     const w=$('#fWhere').value.trim();
@@ -555,7 +556,7 @@ $('#editForm').addEventListener('submit',e=>{
     links=links.filter(l=>l!==address);
   }
   const eT=$('#eTitle').value.trim(),eR=$('#eRaw').value.trim();
-  const f={title:eT,raw:eR===eT?'':eR,link:links.join('\n'),address,category:pk.eCat,season:M[mode].seas?pk.eSea:'',needsSort:false};
+  const f={title:eT,raw:same(eR,eT)?'':eR,link:links.join('\n'),address,category:pk.eCat,season:M[mode].seas?pk.eSea:'',needsSort:false};
   if(eCover!==null)f.cover=eCover;
   $('#edit').classList.remove('open');upd(id,f);
 });
