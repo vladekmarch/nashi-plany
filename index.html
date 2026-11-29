@@ -214,7 +214,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 18 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 19 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -283,16 +283,19 @@ async function apiPost(body){
 }
 function saveCache(){ls.set('np_items',JSON.stringify(items.slice(0,500)));}
 function putItem(it){const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);saveCache();render();}
+let halt=false;
 async function load(quiet){
+  if(halt&&quiet)return;
   if(!API){setStatus('Приложение ещё не подключено к Google. Владислав скоро допилит.');return;}
   if(!key){openSetup();return;}
   try{const j=await apiGet();items=Array.isArray(j.items)?j.items:[];if(typeof j.driveUrl==='string'&&/^https:\/\/drive\.google\.com\//.test(j.driveUrl)){driveUrl=j.driveUrl;ls.set('np_drive',driveUrl);}saveCache();setStatus('');render();}
   catch(e){
-    if(String(e.message)==='key'){openSetup('Код не подошёл. Проверь и введи ещё раз.');return;}
+    if(String(e.message)==='key'){halt=true;openSetup('Код не подошёл. Проверь и введи ещё раз. После 5 неверных попыток вход закроется.');return;}
+    if(String(e.message)==='locked'){halt=true;setStatus('Слишком много неверных попыток. Вход закрыт, пока Владислав не разблокирует его по ссылке из письма.');openSetup('Слишком много неверных попыток. Вход закрыт, пока Владислав не разблокирует его по ссылке из письма.');return;}
     if(!quiet)setStatus(items.length?'Нет связи. Показываю сохранённую версию.':'Не получилось загрузить. Проверь интернет.');
   }
 }
-function failMsg(e){return String(e&&e.message)==='key'?'Код доступа не подошёл.':'Не сохранилось. Проверь интернет и попробуй ещё раз.';}
+function failMsg(e){const m=String(e&&e.message);return m==='key'?'Код доступа не подошёл.':m==='locked'?'Слишком много неверных попыток. Вход закрыт, пока Владислав не разблокирует его по ссылке из письма.':'Не сохранилось. Проверь интернет и попробуй ещё раз.';}
 
 // ---------- выбор значков ----------
 function renderPick(name){
@@ -358,7 +361,7 @@ $('#setupForm').addEventListener('submit',e=>{
   if(!k){$('#setupMsg').textContent='Введи код доступа.';return;}
   if(!n){$('#setupMsg').textContent='Выбери или впиши имя.';return;}
   key=k;me=n.slice(0,40);ls.set('np_key',key);ls.set('np_name',me);$('#whoName').textContent=me;
-  $('#setup').classList.remove('open');load();
+  halt=false;$('#setup').classList.remove('open');load();
 });
 
 function setStatus(t){const s=$('#status');s.textContent=t;s.hidden=!t;}
