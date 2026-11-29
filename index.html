@@ -38,7 +38,14 @@ nav a .n{margin-left:auto;font-size:13px;color:var(--muted)}
 nav a[aria-current=page]{background:var(--card);font-weight:700;box-shadow:0 6px 18px -14px #0006}
 nav .set{margin-top:auto;color:var(--muted);font-size:15px}
 nav .sec{margin:14px 14px 2px;font-size:13px;font-weight:700;color:var(--muted)}
-.top,.tabbar,.scrim{display:none}
+.top,.scrim{display:none}
+.tabbar{display:flex;position:fixed;left:250px;right:0;bottom:0;z-index:10;background:var(--pink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px -18px #0006}
+main{padding-bottom:90px}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;position:relative}
+.tabbar a[aria-current=page]{background:var(--card);font-weight:700}
+.tabbar .ic{width:22px;height:22px}.tbi{display:flex}
+.tabbar .n{position:absolute;top:4px;left:calc(50% + 10px);font-size:11px;background:var(--heart);color:#fff;border-radius:99px;padding:1px 6px}
+.tabbar .n:empty{display:none}
 main{padding:clamp(20px,4vw,44px) max(4vw,16px);max-width:980px;width:100%}
 h1{font:700 clamp(24px,4vw,34px)/1.1 Unbounded,sans-serif;margin:0 0 6px}
 .sub{margin:0 0 18px;color:var(--muted);max-width:60ch}
@@ -128,12 +135,7 @@ nav{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(300px,84vw);z-ind
 body.drawer nav{transform:none}
 .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
 body.drawer .scrim{opacity:1;pointer-events:auto}
-.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--pink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px -18px #0006}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;position:relative}
-.tabbar a[aria-current=page]{background:var(--card);font-weight:700}
-.tabbar .ic{width:22px;height:22px}.tbi{display:flex}
-.tabbar .n{position:absolute;top:4px;left:calc(50% + 10px);font-size:11px;background:var(--heart);color:#fff;border-radius:99px;padding:1px 6px}
-.tabbar .n:empty{display:none}
+.tabbar{left:0;z-index:10;background:var(--pink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px -18px #0006}
 main{padding-top:18px}main h1{display:none}
 .seg{flex:1 1 100%}.seg button{flex:1}.search{flex:1 1 100%}.dd{flex:1}.ddb{width:100%}.seas{width:100%;justify-content:space-between}.seas button{flex:1}}
 @media(prefers-reduced-motion:reduce){nav,.scrim{transition:none}}
@@ -146,12 +148,8 @@ main{padding-top:18px}main h1{display:none}
 <div class="app">
 <nav id="nav" aria-label="Меню">
   <p class="brand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>BusyaHub</p>
-  <p class="sec">Планы</p>
-  <a href="#add" data-r="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить идею</a>
-  <a href="#plans" data-r="plans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Наши планы <span class="n" id="navCount"></span></a>
-  <p class="sec">Подарки</p>
-  <a href="#gift-add" data-r="gift-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить подарок</a>
-  <a href="#gifts" data-r="gifts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/></svg>Идеи подарков <span class="n" id="navGiftCount"></span></a>
+  <a href="#plans" data-r="plans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Планы <span class="n" id="navCount"></span></a>
+  <a href="#gifts" data-r="gifts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/></svg>Подарки <span class="n" id="navGiftCount"></span></a>
   <a href="#settings" class="set" id="navSet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="whoName">Я</span></a>
 </nav>
 <main>
@@ -211,7 +209,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 21</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 22</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -330,7 +328,7 @@ function route(){
   const v=(r==='add'||r==='gift-add')?'add':'list';
   $('#topTitle').textContent=v==='add'?M[mode].addTitle:M[mode].listTitle;
   $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';
-  for(const a of document.querySelectorAll('#nav a[data-r]'))a.toggleAttribute('aria-current',a.dataset.r===r);
+  for(const a of document.querySelectorAll('#nav a[data-r]'))a.toggleAttribute('aria-current',(a.dataset.r==='gifts')===(mode==='gift'));
   for(const a of document.querySelectorAll('#nav a[aria-current]'))a.setAttribute('aria-current','page');
   $('#tbAdd').toggleAttribute('aria-current',v==='add');$('#tbList').toggleAttribute('aria-current',v==='list');
   for(const a of document.querySelectorAll('#tabbar a[aria-current]'))a.setAttribute('aria-current','page');
