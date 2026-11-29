@@ -209,6 +209,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
+  <p class="hint" style="text-align:center">Версия 6 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -549,7 +550,8 @@ if(!key||!me)openSetup();else load();
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy&&key)load(true);},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key)load(true);});
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.img&&!im.dataset.fb){im.dataset.fb='1';im.src='https://lh3.googleusercontent.com/d/'+im.dataset.img+'=w400';}},true);
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload();});}
 }
 </script>
 </body>
