@@ -1,6 +1,6 @@
 {
-  "name": "Наши планы",
-  "short_name": "Наши планы",
+  "name": "BusyaHub",
+  "short_name": "BusyaHub",
   "description": "Куда сходить, что попробовать и где мы уже были",
   "lang": "ru",
   "start_url": "./#plans",
