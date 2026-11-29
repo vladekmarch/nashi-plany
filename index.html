@@ -211,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 9 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 10 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -262,9 +262,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const https=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
 const fid=v=>typeof v==='string'&&/^[\w-]{10,}$/.test(v)?v:'';
 const ls={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
-let driveUrl=ls.get('np_drive'),key=ls.get('np_key'),me=ls.get('np_name'),items=[],menuId='',allOpen=false,confirmDel='',ddOpen=false,editId='',photoId='',busy=false;
+let driveUrl=ls.get('np_drive'),key=ls.get('np_key'),me=ls.get('np_name'),items=[],menuId='',confirmDel='',ddOpen=false,editId='',photoId='',busy=false;
 try{items=JSON.parse(ls.get('np_items')||'[]');if(!Array.isArray(items))items=[];}catch(e){items=[];}
 const st={tab:'want',cat:'',sea:'',q:''};
+const openIds=new Set();
 const pk={addCat:'Разное',addSea:'Всесезонно',eCat:'',eSea:'',sWho:''};
 const setDefaults=()=>{pk.addCat=mode==='plan'?'Разное':'';pk.addSea='Всесезонно';};
 
@@ -321,7 +322,7 @@ function route(){
   if(location.hash==='#settings'){openSetup();history.replaceState(null,'',location.pathname+'#plans');}
   let r=location.hash.slice(1);if(!['add','plans','gift-add','gifts'].includes(r))r='plans';
   const nm=r.startsWith('gift')?'gift':'plan';
-  if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';setDefaults();allOpen=false;menuId='';ddOpen=false;}
+  if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';setDefaults();openIds.clear();menuId='';ddOpen=false;}
   applyMode();
   const v=(r==='add'||r==='gift-add')?'add':'list';
   $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';
@@ -402,7 +403,7 @@ function row(it){
   if(it.season&&kindOf(it)==='plan')meta.push(`<span title="${esc(it.season)}" aria-label="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`);
   if(links.length)meta.push([...new Set(links.map(plat))].map(esc).join(', '));
   if(ph.length)meta.push(ph.length+' фото');
-  const open=allOpen,menu=menuId===it.id;
+  const open=openIds.has(it.id),menu=menuId===it.id;
   let det='';
   if(open){
     const when=it.createdAt?new Date(Number(it.createdAt)).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
@@ -519,7 +520,7 @@ $('#list').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const id=b.dataset.id,it=items.find(i=>i.id===id);if(!it)return;
   const act=b.dataset.act;
-  if(act==='open'){allOpen=!allOpen;menuId='';confirmDel='';}
+  if(act==='open'){if(openIds.has(id))openIds.delete(id);else openIds.add(id);menuId='';confirmDel='';}
   if(act==='menu'){menuId=menuId===id?'':id;confirmDel='';}
   if(act==='toggle'){menuId='';const done=it.status!=='done';upd(id,{status:done?'done':'want',doneAt:done?Date.now():0});return;}
   if(act==='photo'){menuId='';photoId=id;$('#photoPick').click();}
@@ -535,7 +536,7 @@ $('#list').addEventListener('click',e=>{
 });
 $('#photoPick').addEventListener('change',async e=>{
   const files=[...(e.target.files||[])],id=photoId;e.target.value='';if(!files.length||!id)return;
-  try{await uploadPhotos(id,files,setStatus);allOpen=true;setStatus('');render();}
+  try{await uploadPhotos(id,files,setStatus);openIds.add(id);setStatus('');render();}
   catch(err){setStatus('Фото не загрузилось. Проверь интернет и попробуй ещё раз.');}
 });
 $('#eCancel').addEventListener('click',()=>$('#edit').classList.remove('open'));
