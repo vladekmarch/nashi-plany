@@ -159,6 +159,7 @@ main{padding-top:18px}
   <form class="add card" id="addForm" autocomplete="off" novalidate>
     <textarea id="fRaw" placeholder="Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…" aria-label="Идея"></textarea>
     <div class="links" id="fLinks"></div>
+    <div id="fWhereWrap"><p class="lab">Где (ссылка Google Maps)</p><input id="fWhere" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://maps.app.goo.gl/…" aria-label="Где: ссылка Google Maps"></div>
     <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
     <div id="fSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
     <div class="covrow"><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Фото-пример</span><input id="fPhoto" type="file" accept="image/*"></label><img id="fCovPrev" class="covprev" alt="" hidden></div>
@@ -193,10 +194,11 @@ main{padding-top:18px}
   <label>Название<input id="eTitle"></label>
   <label>Описание<textarea id="eRaw" rows="3"></textarea></label>
   <div><p class="lab">Ссылки</p><div class="links" id="eLinks"></div></div>
-  <label><span id="eAddrLab">Где</span><input id="eAddr"></label>
+  <div id="eWhereWrap"><p class="lab">Где (ссылка Google Maps)</p><input id="eAddr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://maps.app.goo.gl/…" aria-label="Где: ссылка Google Maps"></div>
   <div><p class="lab">Фото-пример</p><div class="covrow"><img id="eCovPrev" class="covprev" alt="" hidden><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="eCovTxt">Выбрать</span><input id="eCovIn" type="file" accept="image/*"></label><button type="button" id="eCovRm" hidden>Убрать</button></div></div>
   <div><p class="lab" id="eCatLab">Категория</p><div class="pick" data-pick="eCat"></div></div>
   <div id="eSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="eSea"></div></div>
+  <p class="msg err" id="eMsg"></p>
   <div class="row2"><button type="button" id="eCancel">Отмена</button><button class="main" type="submit">Сохранить</button></div>
 </form></div>
 
@@ -209,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 7 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 8 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -263,7 +265,8 @@ const ls={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},s
 let driveUrl=ls.get('np_drive'),key=ls.get('np_key'),me=ls.get('np_name'),items=[],menuId='',allOpen=false,confirmDel='',ddOpen=false,editId='',photoId='',busy=false;
 try{items=JSON.parse(ls.get('np_items')||'[]');if(!Array.isArray(items))items=[];}catch(e){items=[];}
 const st={tab:'want',cat:'',sea:'',q:''};
-const pk={addCat:'',addSea:'',eCat:'',eSea:'',sWho:''};
+const pk={addCat:'Разное',addSea:'Всесезонно',eCat:'',eSea:'',sWho:''};
+const setDefaults=()=>{pk.addCat=mode==='plan'?'Разное':'';pk.addSea='Всесезонно';};
 
 // ---------- сервер ----------
 async function apiGet(){
@@ -318,7 +321,7 @@ function route(){
   if(location.hash==='#settings'){openSetup();history.replaceState(null,'',location.pathname+'#plans');}
   let r=location.hash.slice(1);if(!['add','plans','gift-add','gifts'].includes(r))r='plans';
   const nm=r.startsWith('gift')?'gift':'plan';
-  if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';pk.addCat='';pk.addSea='';allOpen=false;menuId='';ddOpen=false;}
+  if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';setDefaults();allOpen=false;menuId='';ddOpen=false;}
   applyMode();
   const v=(r==='add'||r==='gift-add')?'add':'list';
   $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';
@@ -332,7 +335,7 @@ function applyMode(){
   const c=M[mode];
   $('#addTitle').textContent=c.addTitle;$('#addSub').textContent=c.addSub;$('#fRaw').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
   $('#listTitle').textContent=c.listTitle;$('#topTitle').textContent=c.listTitle;
-  $('#fCatLab').textContent=c.catLab;$('#eCatLab').textContent=c.catLab;$('#eAddrLab').textContent=c.where;
+  $('#fCatLab').textContent=c.catLab;$('#eCatLab').textContent=c.catLab;$('#fWhereWrap').hidden=!c.seas;$('#eWhereWrap').hidden=!c.seas;
   $('#fSeaWrap').hidden=!c.seas;$('#eSeaWrap').hidden=!c.seas;
   $('#tbAdd').href='#'+c.addR;$('#tbList').href='#'+c.listR;$('#tbListTxt').textContent=c.listTitle;$('#tbIc').innerHTML=ic(c.icon);
   renderPick('addCat');renderPick('addSea');renderFilters();render();
@@ -377,6 +380,7 @@ function plat(l){
   if(/booking\.com$/.test(h))return 'Booking';
   return h||'Ссылка';
 }
+function isMaps(u){u=normLink(u);if(!u)return false;const h=hostOf(u),p=u.toLowerCase();return /^maps\.app\.goo\.gl$/.test(h)||/^goo\.gl$/.test(h)&&p.includes('/maps')||/^maps\.google\./.test(h)||/(^|\.)google\.[a-z.]+$/.test(h)&&p.includes('/maps');}
 function normLink(l){l=String(l||'').trim();if(!l)return '';if(!/^https?:\/\//i.test(l))l='https://'+l;return https(l.replace(/^http:\/\//i,'https://'));}
 function renderLinks(sel,vals){
   const v=vals&&vals.length?vals.slice(0,5):[''];
@@ -391,10 +395,9 @@ document.addEventListener('click',e=>{
 });
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 function row(it){
-  const done=it.status==='done',links=linksOf(it),id=esc(it.id),cov=covOf(it);
+  const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
   const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
   const meta=[];
-  if(it.needsSort)meta.push('<span class="wait">ждёт разбора</span>');
   if(it.category)meta.push(esc(it.category));
   if(it.season&&kindOf(it)==='plan')meta.push(`<span title="${esc(it.season)}" aria-label="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`);
   if(links.length)meta.push([...new Set(links.map(plat))].map(esc).join(', '));
@@ -405,7 +408,7 @@ function row(it){
     const when=it.createdAt?new Date(Number(it.createdAt)).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
     const note=noteOf(it);
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
-    ${it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
+    ${mapUrl?`<div class="lks"><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin')}Где: открыть в Google Maps ↗</a></div>`:it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
     ${links.length?`<div class="lks">${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
     ${cov?`<img class="cov" src="${cov}" alt="Фото-пример" data-cover="1">`:''}
     ${ph.length?`<p class="phl">Наши фото</p><div class="ph">${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
@@ -471,16 +474,23 @@ $('#addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;
   if(!API||!key){load();return;}
   const raw=$('#fRaw').value.trim();
-  const links=[...new Set(readLinks('#fLinks').concat(raw.match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
+  let links=[...new Set(readLinks('#fLinks').concat(raw.match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
+  let address='';
+  if(M[mode].seas){
+    const w=$('#fWhere').value.trim();
+    if(w){if(!isMaps(w)){setMsg('В «Где» можно вставить только ссылку Google Maps.',true);return;}address=normLink(w);}
+    else{const mp=links.find(isMaps);if(mp)address=mp;}
+    links=links.filter(l=>l!==address);
+  }
   const link=links.join('\n');
-  if(!raw&&!link){setMsg('Напиши пару слов или вставь ссылку.',true);return;}
+  if(!raw&&!link&&!address){setMsg('Напиши пару слов или вставь ссылку.',true);return;}
   busy=true;const btn=$('#addBtn');btn.disabled=true;setMsg('Сохраняю…');
   const file=($('#fPhoto').files||[])[0];
   try{
     let cover='';if(file){setMsg('Сжимаю фото…');cover=await makeCover(file);setMsg('Сохраняю…');}
-    const j=await apiPost({action:'add',item:{raw,link,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
+    const j=await apiPost({action:'add',item:{raw,link,address,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
     putItem(j.item);
-    $('#addForm').reset();renderLinks('#fLinks',[]);$('#fPhotoTxt').textContent='Фото-пример';$('#fCovPrev').hidden=true;pk.addCat='';pk.addSea='';renderPick('addCat');renderPick('addSea');
+    $('#addForm').reset();renderLinks('#fLinks',[]);$('#fPhotoTxt').textContent='Фото-пример';$('#fCovPrev').hidden=true;setDefaults();renderPick('addCat');renderPick('addSea');
     setMsg(M[mode].ok);
   }catch(e){setMsg(failMsg(e),true);}
   finally{busy=false;btn.disabled=false;}
@@ -513,7 +523,7 @@ $('#list').addEventListener('click',e=>{
   if(act==='menu'){menuId=menuId===id?'':id;confirmDel='';}
   if(act==='toggle'){menuId='';const done=it.status!=='done';upd(id,{status:done?'done':'want',doneAt:done?Date.now():0});return;}
   if(act==='photo'){menuId='';photoId=id;$('#photoPick').click();}
-  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=it.raw||'';renderLinks('#eLinks',linksOf(it));eCover=null;showECover(covOf(it));$('#eAddr').value=it.address||'';
+  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=it.raw||'';renderLinks('#eLinks',linksOf(it));eCover=null;showECover(covOf(it));$('#eAddr').value=it.address||'';$('#eMsg').textContent='';
     pk.eCat=it.category||'';pk.eSea=it.season||'';renderPick('eCat');renderPick('eSea');$('#edit').classList.add('open');}
   if(act==='del'){
     if(confirmDel!==id){confirmDel=id;render();return;}
@@ -534,9 +544,14 @@ $('#lb').addEventListener('click',()=>$('#lb').classList.remove('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#edit').classList.remove('open');$('#lb').classList.remove('open');if(menuId){menuId='';render();}if(ddOpen){ddOpen=false;renderFilters();}}});
 $('#editForm').addEventListener('submit',e=>{
   e.preventDefault();const id=editId;if(!id)return;
-  const link=[...new Set(readLinks('#eLinks').map(normLink).filter(Boolean))].slice(0,5).join('\n');
-  const f={title:$('#eTitle').value.trim(),raw:$('#eRaw').value.trim(),link,address:$('#eAddr').value.trim(),category:pk.eCat,season:M[mode].seas?pk.eSea:''};
-  if(pk.eCat&&(pk.eSea||!M[mode].seas))f.needsSort=false;
+  let links=[...new Set(readLinks('#eLinks').map(normLink).filter(Boolean))].slice(0,5);
+  let address=$('#eAddr').value.trim();
+  if(M[mode].seas){
+    if(address){if(!isMaps(address)){$('#eMsg').textContent='В «Где» можно вставить только ссылку Google Maps.';return;}address=normLink(address);}
+    else{const mp=links.find(isMaps);if(mp)address=mp;}
+    links=links.filter(l=>l!==address);
+  }
+  const f={title:$('#eTitle').value.trim(),raw:$('#eRaw').value.trim(),link:links.join('\n'),address,category:pk.eCat,season:M[mode].seas?pk.eSea:'',needsSort:false};
   if(eCover!==null)f.cover=eCover;
   $('#edit').classList.remove('open');upd(id,f);
 });
