@@ -211,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 10 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 11 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -411,11 +411,10 @@ function row(it){
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
     ${mapUrl?`<div class="lks"><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin')}Где: открыть в Google Maps ↗</a></div>`:it.address?`<p class="addr">Где: ${esc(it.address)}</p><div class="lks"><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(String(it.address))}" target="_blank" rel="noopener">${ic('pin')}Найти в Google Maps ↗</a></div>`:''}
     ${links.length?`<div class="lks">${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
-    ${cov?`<img class="cov" src="${cov}" alt="Фото-пример" data-cover="1">`:''}
-    ${ph.length?`<p class="phl">Наши фото</p><div class="ph">${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
+    ${(cov||ph.length)?`<div class="ph">${cov?`<img src="${cov}" alt="Фото-пример" data-cover="1">`:''}${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
-  return `<div class="it${done?' done':''}"><div class="line">${cov?`<span class="badge cv" aria-hidden="true"><img src="${cov}" alt="">${done?`<span class="ck">${ic('check')}</span>`:''}</span>`:`<span class="badge" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
+  return `<div class="it${done?' done':''}"><div class="line">${(cov||ph[0])?`<span class="badge cv" aria-hidden="true">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-img="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</span>`:`<span class="badge" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
   <button type="button" class="main-btn" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="t">${esc(titleOf(it))}</span>${meta.length?`<span class="m">${meta.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>
   <button type="button" class="more" data-act="menu" data-id="${id}" aria-expanded="${menu}" aria-label="Действия">⋯</button></div>
   ${menu?`<div class="menu" role="menu">
