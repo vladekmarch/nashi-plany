@@ -211,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 11 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 12 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -396,7 +396,7 @@ document.addEventListener('click',e=>{
 });
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 function row(it){
-  const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
+  const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',mapHref=mapUrl||(it.address&&kindOf(it)==='plan'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(String(it.address)):''),links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
   const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
   const meta=[];
   if(it.category)meta.push(esc(it.category));
@@ -409,8 +409,8 @@ function row(it){
     const when=it.createdAt?new Date(Number(it.createdAt)).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
     const note=noteOf(it);
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
-    ${mapUrl?`<div class="lks"><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin')}Где: открыть в Google Maps ↗</a></div>`:it.address?`<p class="addr">Где: ${esc(it.address)}</p><div class="lks"><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(String(it.address))}" target="_blank" rel="noopener">${ic('pin')}Найти в Google Maps ↗</a></div>`:''}
-    ${links.length?`<div class="lks">${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
+    ${!mapUrl&&it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
+    ${(mapHref||links.length)?`<div class="lks">${mapHref?`<a href="${esc(mapHref)}" target="_blank" rel="noopener">${ic('pin')}Google Maps ↗</a>`:''}${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
     ${(cov||ph.length)?`<div class="ph">${cov?`<img src="${cov}" alt="Фото-пример" data-cover="1">`:''}${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
