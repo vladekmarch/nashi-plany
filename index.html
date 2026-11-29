@@ -158,8 +158,8 @@ main{padding-top:18px}
   <p class="sub" id="addSub"></p>
   <form class="add card" id="addForm" autocomplete="off" novalidate>
     <textarea id="fRaw" placeholder="Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…" aria-label="Идея"></textarea>
-    <div class="links" id="fLinks"></div>
-    <div id="fWhereWrap"><p class="lab">Где (ссылка Google Maps)</p><input id="fWhere" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://maps.app.goo.gl/…" aria-label="Где: ссылка Google Maps"></div>
+    <div id="fWhereWrap"><p class="lab">Где</p><input id="fWhere" autocapitalize="sentences" placeholder="Адрес или ссылка Google Maps" aria-label="Где: адрес или ссылка Google Maps"></div>
+    <div><p class="lab">Ссылки</p><div class="links" id="fLinks"></div></div>
     <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
     <div id="fSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
     <div class="covrow"><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Фото-пример</span><input id="fPhoto" type="file" accept="image/*"></label><img id="fCovPrev" class="covprev" alt="" hidden></div>
@@ -193,8 +193,8 @@ main{padding-top:18px}
   <h2>Изменить идею</h2>
   <label>Название<input id="eTitle"></label>
   <label>Описание<textarea id="eRaw" rows="3"></textarea></label>
+  <div id="eWhereWrap"><p class="lab">Где</p><input id="eAddr" autocapitalize="sentences" placeholder="Адрес или ссылка Google Maps" aria-label="Где: адрес или ссылка Google Maps"></div>
   <div><p class="lab">Ссылки</p><div class="links" id="eLinks"></div></div>
-  <div id="eWhereWrap"><p class="lab">Где (ссылка Google Maps)</p><input id="eAddr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://maps.app.goo.gl/…" aria-label="Где: ссылка Google Maps"></div>
   <div><p class="lab">Фото-пример</p><div class="covrow"><img id="eCovPrev" class="covprev" alt="" hidden><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="eCovTxt">Выбрать</span><input id="eCovIn" type="file" accept="image/*"></label><button type="button" id="eCovRm" hidden>Убрать</button></div></div>
   <div><p class="lab" id="eCatLab">Категория</p><div class="pick" data-pick="eCat"></div></div>
   <div id="eSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="eSea"></div></div>
@@ -211,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 8 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 9 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -251,7 +251,7 @@ const SEAS=[['Зима','snow'],['Весна','flower'],['Лето','sun'],['О�
 const WHO=[['Владислав','heart'],['Алёна','heart']];
 const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart']];
 const M={
- plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Ссылка, пара слов или фото. Категорию и сезон можно не выбирать, Claude разберёт.',ph:'Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
+ plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
  gift:{cats:GCATS,seas:false,addTitle:'Идея подарка',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники, тот чайник из витрины, книга…',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
 };
 let mode='plan';
@@ -408,7 +408,7 @@ function row(it){
     const when=it.createdAt?new Date(Number(it.createdAt)).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'';
     const note=noteOf(it);
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
-    ${mapUrl?`<div class="lks"><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin')}Где: открыть в Google Maps ↗</a></div>`:it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
+    ${mapUrl?`<div class="lks"><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic('pin')}Где: открыть в Google Maps ↗</a></div>`:it.address?`<p class="addr">Где: ${esc(it.address)}</p><div class="lks"><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(String(it.address))}" target="_blank" rel="noopener">${ic('pin')}Найти в Google Maps ↗</a></div>`:''}
     ${links.length?`<div class="lks">${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
     ${cov?`<img class="cov" src="${cov}" alt="Фото-пример" data-cover="1">`:''}
     ${ph.length?`<p class="phl">Наши фото</p><div class="ph">${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
@@ -478,7 +478,7 @@ $('#addForm').addEventListener('submit',async ev=>{
   let address='';
   if(M[mode].seas){
     const w=$('#fWhere').value.trim();
-    if(w){if(!isMaps(w)){setMsg('В «Где» можно вставить только ссылку Google Maps.',true);return;}address=normLink(w);}
+    if(w){address=isMaps(w)?normLink(w):w.slice(0,300);}
     else{const mp=links.find(isMaps);if(mp)address=mp;}
     links=links.filter(l=>l!==address);
   }
@@ -547,7 +547,7 @@ $('#editForm').addEventListener('submit',e=>{
   let links=[...new Set(readLinks('#eLinks').map(normLink).filter(Boolean))].slice(0,5);
   let address=$('#eAddr').value.trim();
   if(M[mode].seas){
-    if(address){if(!isMaps(address)){$('#eMsg').textContent='В «Где» можно вставить только ссылку Google Maps.';return;}address=normLink(address);}
+    if(address){address=isMaps(address)?normLink(address):address.slice(0,300);}
     else{const mp=links.find(isMaps);if(mp)address=mp;}
     links=links.filter(l=>l!==address);
   }
