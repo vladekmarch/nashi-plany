@@ -29,18 +29,20 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background-color:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' fill='%23ff6f91' fill-opacity='.13'%3E%3Cpath id='h' d='M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z'/%3E%3Cuse href='%23h' transform='translate(150 40) scale(1.6) rotate(15 12 12)'/%3E%3Cuse href='%23h' transform='translate(60 150) scale(.9) rotate(-20 12 12)'/%3E%3Cuse href='%23h' transform='translate(200 190) scale(1.2) rotate(-8 12 12)'/%3E%3Cuse href='%23h' transform='translate(100 70) scale(.6)'/%3E%3C/svg%3E");background-attachment:fixed}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 nav{background:var(--pink);padding:24px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;font:700 17px/1.1 Unbounded,sans-serif;margin:0 6px 20px;white-space:nowrap}
 .brand .ic{width:30px;height:30px;color:var(--heart);fill:var(--heart);stroke:none}
-nav a{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap}
 nav a .n{margin-left:auto;font-size:13px;color:var(--muted)}
 nav a[aria-current=page]{background:var(--card);font-weight:700;box-shadow:0 6px 18px -14px #0006}
 nav .set{margin-top:auto;color:var(--muted);font-size:15px}
+nav .sec{margin:14px 14px 2px;font-size:13px;font-weight:700;color:var(--muted)}
+.top,.tabbar,.scrim{display:none}
 main{padding:clamp(20px,4vw,44px) max(4vw,16px);max-width:980px;width:100%}
 h1{font:700 clamp(24px,4vw,34px)/1.1 Unbounded,sans-serif;margin:0 0 6px}
 .sub{margin:0 0 18px;color:var(--muted);max-width:60ch}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .card{background:var(--card);border-radius:18px;box-shadow:0 10px 30px -22px #0006}
 .add{padding:18px;display:grid;gap:14px;max-width:640px}
 .add textarea{min-height:100px;resize:vertical}
@@ -58,6 +60,11 @@ button:disabled{opacity:.5;cursor:default}
 .file{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:12px;background:var(--soft);font-size:15px;cursor:pointer;justify-self:start;position:relative}
 .file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
+.covrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.covprev{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.badge{overflow:hidden;position:relative}.badge img{width:100%;height:100%;object-fit:cover}.done .badge.cv{background:var(--pink)}.badge .ck{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 70%,transparent);color:#fff}
+.cov{width:100%;max-width:360px;max-height:220px;object-fit:cover;border-radius:12px;cursor:zoom-in}.phl{font-size:13px;color:var(--muted);margin:2px 0 0}
+.links{display:grid;gap:8px}.lrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}.lbtn{padding:0;width:44px;font-size:22px;line-height:1}.lbtn.add{background:var(--acc);color:var(--accInk)}
+.lks{display:flex;flex-wrap:wrap;gap:6px}.lks a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--soft);color:var(--acc);font-weight:500;font-size:14px;text-decoration:none}.lks .ic{width:16px;height:16px}
 .msg{font-size:15px;margin:0;min-height:1em}
 .msg.err{color:var(--red)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
@@ -104,6 +111,7 @@ button:disabled{opacity:.5;cursor:default}
 .sheet{background:var(--card);border-radius:18px;padding:18px;width:min(560px,100%);display:grid;gap:12px;max-height:92vh;overflow:auto}
 .sheet h2{font:600 20px/1.2 Unbounded,sans-serif;margin:0}
 .sheet label{font-size:14px;color:var(--muted);display:grid;gap:4px}
+.sheet label.file{display:inline-flex;color:var(--ink);font-size:15px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lb img{max-width:100%;max-height:88vh;border-radius:12px}
 .setup{background:var(--bg)}
@@ -111,36 +119,49 @@ button:disabled{opacity:.5;cursor:default}
 .setup .big{width:56px;height:56px;color:var(--heart);fill:var(--heart);stroke:none}
 @media(max-width:700px){
 .app{grid-template-columns:1fr;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-nav{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:10;box-shadow:0 -8px 24px -18px #0006}
-.brand{display:none}
-nav a{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px;font-size:12px;position:relative}
-nav a .ic{width:22px;height:22px}
-nav a .n{position:absolute;top:4px;left:calc(50% + 10px);margin:0;font-size:11px;background:var(--heart);color:#fff;border-radius:99px;padding:1px 6px}
-nav a .n:empty{display:none}
-nav .set{margin-top:0;flex:0 0 64px}
-main{padding-top:calc(18px + env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:15;background:var(--pink);padding:calc(6px + env(safe-area-inset-top)) 10px 6px;font:700 17px/1.1 Unbounded,sans-serif;box-shadow:0 8px 24px -20px #0006}
+.burger{width:44px;padding:0;background:none}.burger .ic{width:24px;height:24px}
+nav{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(300px,84vw);z-index:40;transform:translateX(-105%);transition:transform .22s ease;padding-top:calc(24px + env(safe-area-inset-top));box-shadow:12px 0 40px -20px #0008;overflow-y:auto}
+body.drawer nav{transform:none}
+.scrim{display:block;position:fixed;inset:0;background:#0006;z-index:35;opacity:0;pointer-events:none;transition:opacity .2s}
+body.drawer .scrim{opacity:1;pointer-events:auto}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--pink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;box-shadow:0 -8px 24px -18px #0006}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;position:relative}
+.tabbar a[aria-current=page]{background:var(--card);font-weight:700}
+.tabbar .ic{width:22px;height:22px}.tbi{display:flex}
+.tabbar .n{position:absolute;top:4px;left:calc(50% + 10px);font-size:11px;background:var(--heart);color:#fff;border-radius:99px;padding:1px 6px}
+.tabbar .n:empty{display:none}
+main{padding-top:18px}
 .seg{flex:1 1 100%}.seg button{flex:1}.search{flex:1 1 100%}.dd{flex:1}.ddb{width:100%}.seas{width:100%;justify-content:space-between}.seas button{flex:1}}
+@media(prefers-reduced-motion:reduce){nav,.scrim{transition:none}}
 @media(prefers-reduced-motion:no-preference){.menu{animation:pop .12s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}}
 </style>
 </head>
 <body>
+<header class="top"><button type="button" class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="topTitle">Наши планы</span></header>
+<div class="scrim" id="scrim"></div>
 <div class="app">
-<nav aria-label="Меню">
+<nav id="nav" aria-label="Меню">
   <p class="brand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Наши планы</p>
-  <a href="#add" id="navAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить</a>
-  <a href="#plans" id="navPlans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Наши планы <span class="n" id="navCount"></span></a>
+  <p class="sec">Планы</p>
+  <a href="#add" data-r="add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить идею</a>
+  <a href="#plans" data-r="plans"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Наши планы <span class="n" id="navCount"></span></a>
+  <p class="sec">Подарки</p>
+  <a href="#gift-add" data-r="gift-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить подарок</a>
+  <a href="#gifts" data-r="gifts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/></svg>Идеи подарков <span class="n" id="navGiftCount"></span></a>
   <a href="#settings" class="set" id="navSet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="whoName">Я</span></a>
 </nav>
 <main>
 <section id="vAdd">
-  <h1>Новая идея</h1>
-  <p class="sub">Ссылка, пара слов или фото. Категорию и сезон можно не выбирать, Claude разберёт.</p>
-  <form class="add card" id="addForm" autocomplete="off">
+  <h1 id="addTitle">Новая идея</h1>
+  <p class="sub" id="addSub"></p>
+  <form class="add card" id="addForm" autocomplete="off" novalidate>
     <textarea id="fRaw" placeholder="Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…" aria-label="Идея"></textarea>
-    <input id="fLink" type="url" inputmode="url" placeholder="Ссылка (TikTok, Instagram, Google Maps…)" aria-label="Ссылка">
-    <div><p class="lab">Категория</p><div class="pick" data-pick="addCat"></div></div>
-    <div><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
-    <label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Добавить фото</span><input id="fPhoto" type="file" accept="image/*" multiple></label>
+    <div class="links" id="fLinks"></div>
+    <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
+    <div id="fSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
+    <div class="covrow"><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Фото-пример</span><input id="fPhoto" type="file" accept="image/*"></label><img id="fCovPrev" class="covprev" alt="" hidden></div>
+    <p class="hint">Фото-пример видно только в приложении, в Google Drive оно не сохраняется. Ваши фото добавляйте потом через «⋯».</p>
     <p class="hint">Голосом: нажми микрофон на клавиатуре телефона и надиктуй.</p>
     <button class="main" id="addBtn" type="submit">Добавить идею</button>
     <p class="msg" id="addMsg" role="status"></p>
@@ -148,7 +169,7 @@ main{padding-top:calc(18px + env(safe-area-inset-top))}
 </section>
 
 <section id="vPlans" hidden>
-  <h1>Наши планы</h1>
+  <h1 id="listTitle">Наши планы</h1>
   <div class="filters">
     <div class="dd" id="dd"><button type="button" class="ddb" id="ddb" aria-haspopup="true" aria-expanded="false"></button></div>
     <div class="seas" id="seas" role="group" aria-label="Сезон"></div>
@@ -164,14 +185,17 @@ main{padding-top:calc(18px + env(safe-area-inset-top))}
 </section>
 </main>
 </div>
+<div class="tabbar" id="tabbar"><a href="#add" id="tbAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добавить</span></a><a href="#plans" id="tbList"><span class="tbi" id="tbIc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span id="tbListTxt">Наши планы</span><span class="n" id="tbCount"></span></a></div>
 
-<div class="over" id="edit"><form class="sheet" id="editForm">
+<div class="over" id="edit"><form class="sheet" id="editForm" novalidate>
   <h2>Изменить идею</h2>
   <label>Название<input id="eTitle"></label>
   <label>Описание<textarea id="eRaw" rows="3"></textarea></label>
-  <div class="row2"><label>Ссылка<input id="eLink" type="url"></label><label>Где<input id="eAddr"></label></div>
-  <div><p class="lab">Категория</p><div class="pick" data-pick="eCat"></div></div>
-  <div><p class="lab">Сезон</p><div class="pick" data-pick="eSea"></div></div>
+  <div><p class="lab">Ссылки</p><div class="links" id="eLinks"></div></div>
+  <label><span id="eAddrLab">Где</span><input id="eAddr"></label>
+  <div><p class="lab">Фото-пример</p><div class="covrow"><img id="eCovPrev" class="covprev" alt="" hidden><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="eCovTxt">Выбрать</span><input id="eCovIn" type="file" accept="image/*"></label><button type="button" id="eCovRm" hidden>Убрать</button></div></div>
+  <div><p class="lab" id="eCatLab">Категория</p><div class="pick" data-pick="eCat"></div></div>
+  <div id="eSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="eSea"></div></div>
   <div class="row2"><button type="button" id="eCancel">Отмена</button><button class="main" type="submit">Сохранить</button></div>
 </form></div>
 
@@ -211,13 +235,22 @@ const P={
  camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
  pen:'<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
- back:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>'
+ back:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',
+ gift:'<path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
 };
 const ic=(k,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${P[k]||''}</svg>`;
 const CATS=[['Активности','act'],['Еда и кафе','food'],['Пекарни и кофе','cup'],['Прогулки и места','pin'],['Культура','ticket'],['Поездки','plane'],['С друзьями','people'],['Разное','heart']];
 const SEAS=[['Зима','snow'],['Весна','flower'],['Лето','sun'],['Осень','leaf'],['Всесезонно','inf']];
 const WHO=[['Владислав','heart'],['Алёна','heart']];
-const catIc=c=>(CATS.find(x=>x[0]===c)||[])[1]||'heart',seaIc=s=>(SEAS.find(x=>x[0]===s)||[])[1]||'';
+const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart']];
+const M={
+ plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Ссылка, пара слов или фото. Категорию и сезон можно не выбирать, Claude разберёт.',ph:'Например: каток на Стадионе Народовом, зимой, ссылка из TikTok…',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
+ gift:{cats:GCATS,seas:false,addTitle:'Идея подарка',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники, тот чайник из витрины, книга…',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
+};
+let mode='plan';
+const kindOf=it=>it.kind==='gift'?'gift':'plan';
+const catIc=c=>(CATS.concat(GCATS).find(x=>x[0]===c)||[])[1]||'heart',seaIc=s=>(SEAS.find(x=>x[0]===s)||[])[1]||'';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const https=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
@@ -252,7 +285,7 @@ function failMsg(e){return String(e&&e.message)==='key'?'Код доступа �
 
 // ---------- выбор значков ----------
 function renderPick(name){
-  const list=/Cat$/.test(name)?CATS:/Sea$/.test(name)?SEAS:WHO,el=document.querySelector(`[data-pick="${name}"]`);
+  const list=/Cat$/.test(name)?M[mode].cats:/Sea$/.test(name)?SEAS:WHO,el=document.querySelector(`[data-pick="${name}"]`);
   el.innerHTML=list.map(([n,k])=>`<button type="button" data-v="${esc(n)}" aria-pressed="${pk[name]===n}">${ic(k)}${esc(n)}</button>`).join('');
 }
 document.addEventListener('click',e=>{
@@ -261,11 +294,12 @@ document.addEventListener('click',e=>{
   if(name==='sWho'&&pk.sWho)$('#sName').value='';
 });
 function renderFilters(){
-  const c=CATS.find(x=>x[0]===st.cat);
-  $('#ddb').innerHTML=c?ic(c[1])+esc(c[0]):ic('all')+'Все категории';
+  const C=M[mode].cats,c=C.find(x=>x[0]===st.cat);
+  $('#ddb').innerHTML=c?ic(c[1])+esc(c[0]):ic('all')+(mode==='gift'?'Для всех':'Все категории');
   $('#ddb').setAttribute('aria-expanded',ddOpen);
   const old=$('#dd .menu');if(old)old.remove();
-  if(ddOpen)$('#dd').insertAdjacentHTML('beforeend',`<div class="menu" role="menu"><button type="button" role="menuitemradio" data-cat="" aria-checked="${!st.cat}">${ic('all')}Все категории</button>`+CATS.map(([n,k])=>`<button type="button" role="menuitemradio" data-cat="${esc(n)}" aria-checked="${st.cat===n}">${ic(k)}${esc(n)}</button>`).join('')+'</div>');
+  if(ddOpen)$('#dd').insertAdjacentHTML('beforeend',`<div class="menu" role="menu"><button type="button" role="menuitemradio" data-cat="" aria-checked="${!st.cat}">${ic('all')}${mode==='gift'?'Для всех':'Все категории'}</button>`+C.map(([n,k])=>`<button type="button" role="menuitemradio" data-cat="${esc(n)}" aria-checked="${st.cat===n}">${ic(k)}${esc(n)}</button>`).join('')+'</div>');
+  $('#seas').hidden=!M[mode].seas;
   $('#seas').innerHTML=`<button type="button" data-sea="" aria-pressed="${!st.sea}" aria-label="Все сезоны">Все</button>`+SEAS.map(([n,k])=>`<button type="button" data-sea="${esc(n)}" aria-pressed="${st.sea===n}" title="${esc(n)}" aria-label="${esc(n)}">${ic(k)}</button>`).join('');
 }
 $('#ddb').addEventListener('click',()=>{ddOpen=!ddOpen;renderFilters();});
@@ -278,12 +312,31 @@ function route(){
   const m=h.match(/k=([\w-]+)/);
   if(m){key=m[1];ls.set('np_key',key);history.replaceState(null,'',location.pathname+'#plans');}
   if(location.hash==='#settings'){openSetup();history.replaceState(null,'',location.pathname+'#plans');}
-  const v=location.hash==='#add'?'add':'plans';
-  $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='plans';
-  $('#navAdd').removeAttribute('aria-current');$('#navPlans').removeAttribute('aria-current');
-  (v==='add'?$('#navAdd'):$('#navPlans')).setAttribute('aria-current','page');
-  window.scrollTo(0,0);
+  let r=location.hash.slice(1);if(!['add','plans','gift-add','gifts'].includes(r))r='plans';
+  const nm=r.startsWith('gift')?'gift':'plan';
+  if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';pk.addCat='';pk.addSea='';openId='';menuId='';ddOpen=false;}
+  applyMode();
+  const v=(r==='add'||r==='gift-add')?'add':'list';
+  $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';
+  for(const a of document.querySelectorAll('#nav a[data-r]'))a.toggleAttribute('aria-current',a.dataset.r===r);
+  for(const a of document.querySelectorAll('#nav a[aria-current]'))a.setAttribute('aria-current','page');
+  $('#tbAdd').toggleAttribute('aria-current',v==='add');$('#tbList').toggleAttribute('aria-current',v==='list');
+  for(const a of document.querySelectorAll('#tabbar a[aria-current]'))a.setAttribute('aria-current','page');
+  closeDrawer();window.scrollTo(0,0);
 }
+function applyMode(){
+  const c=M[mode];
+  $('#addTitle').textContent=c.addTitle;$('#addSub').textContent=c.addSub;$('#fRaw').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
+  $('#listTitle').textContent=c.listTitle;$('#topTitle').textContent=c.listTitle;
+  $('#fCatLab').textContent=c.catLab;$('#eCatLab').textContent=c.catLab;$('#eAddrLab').textContent=c.where;
+  $('#fSeaWrap').hidden=!c.seas;$('#eSeaWrap').hidden=!c.seas;
+  $('#tbAdd').href='#'+c.addR;$('#tbList').href='#'+c.listR;$('#tbListTxt').textContent=c.listTitle;$('#tbIc').innerHTML=ic(c.icon);
+  renderPick('addCat');renderPick('addSea');renderFilters();render();
+}
+function closeDrawer(){document.body.classList.remove('drawer');$('#burger').setAttribute('aria-expanded','false');}
+$('#burger').addEventListener('click',()=>{const o=document.body.classList.toggle('drawer');$('#burger').setAttribute('aria-expanded',o);});
+$('#scrim').addEventListener('click',closeDrawer);
+$('#nav').addEventListener('click',e=>{if(e.target.closest('a'))closeDrawer();});
 window.addEventListener('hashchange',route);
 function openSetup(err){
   $('#sKey').value=key;const w=WHO.find(x=>x[0]===me);pk.sWho=w?me:'';$('#sName').value=w?'':me;renderPick('sWho');
@@ -305,19 +358,42 @@ function titleOf(it){
   if(it.title)return String(it.title);
   const first=String(it.raw||'').split('\n')[0].replace(/https?:\/\/\S+/g,'').trim();
   if(first)return first;
-  try{return new URL(it.link).hostname.replace(/^www\./,'');}catch(e){return 'Без названия';}
+  const l=linksOf(it)[0];return l?plat(l):'Без названия';
 }
 function noteOf(it){const raw=String(it.raw||'');return it.title?raw:raw.split('\n').slice(1).join('\n').trim();}
 function hostOf(l){try{return l?new URL(l).hostname.replace(/^www\./,''):'';}catch(e){return '';}}
+const linksOf=it=>[...new Set(String(it.link||'').split(/\s+/).map(https).filter(Boolean))];
+function plat(l){
+  const h=hostOf(l),u=String(l).toLowerCase();
+  if(/tiktok\.com$/.test(h))return 'TikTok';
+  if(/instagram\.com$/.test(h))return 'Instagram';
+  if(/^maps\.app\.goo\.gl$/.test(h)||/^goo\.gl$/.test(h)&&u.includes('/maps')||/(^|\.)google\.[a-z.]+$/.test(h)&&u.includes('/maps')||/^maps\.google\./.test(h))return 'Google Maps';
+  if(/youtube\.com$|youtu\.be$/.test(h))return 'YouTube';
+  if(/facebook\.com$|fb\.watch$/.test(h))return 'Facebook';
+  if(/booking\.com$/.test(h))return 'Booking';
+  return h||'Ссылка';
+}
+function normLink(l){l=String(l||'').trim();if(!l)return '';if(!/^https?:\/\//i.test(l))l='https://'+l;return https(l.replace(/^http:\/\//i,'https://'));}
+function renderLinks(sel,vals){
+  const v=vals&&vals.length?vals.slice(0,5):[''];
+  $(sel).innerHTML=v.map((x,i)=>`<div class="lrow"><input type="url" inputmode="url" autocapitalize="off" placeholder="${i?'Ещё ссылка':'Ссылка (TikTok, Instagram, Google Maps…)'}" aria-label="Ссылка ${i+1}" value="${esc(x)}">${i===v.length-1&&v.length<5?'<button type="button" class="lbtn add" data-l="add" aria-label="Добавить ещё ссылку">+</button>':`<button type="button" class="lbtn" data-l="rm" data-i="${i}" aria-label="Убрать ссылку">×</button>`}</div>`).join('');
+}
+const readLinks=sel=>[...document.querySelectorAll(sel+' input')].map(i=>i.value);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.lbtn');if(!b)return;
+  const box='#'+b.closest('.links').id,v=readLinks(box);
+  if(b.dataset.l==='add')v.push('');else v.splice(Number(b.dataset.i),1);
+  renderLinks(box,v);const ins=document.querySelectorAll(box+' input');if(b.dataset.l==='add')ins[ins.length-1].focus();
+});
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 function row(it){
-  const done=it.status==='done',link=https(it.link),host=hostOf(link),id=esc(it.id);
+  const done=it.status==='done',links=linksOf(it),id=esc(it.id),cov=covOf(it);
   const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
   const meta=[];
   if(it.needsSort)meta.push('<span class="wait">ждёт разбора</span>');
   if(it.category)meta.push(esc(it.category));
-  if(it.season)meta.push(`<span title="${esc(it.season)}" aria-label="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`);
-  if(host)meta.push(esc(host));
+  if(it.season&&kindOf(it)==='plan')meta.push(`<span title="${esc(it.season)}" aria-label="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`);
+  if(links.length)meta.push([...new Set(links.map(plat))].map(esc).join(', '));
   if(ph.length)meta.push(ph.length+' фото');
   const open=openId===it.id,menu=menuId===it.id;
   let det='';
@@ -326,32 +402,44 @@ function row(it){
     const note=noteOf(it);
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
     ${it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
-    ${link?`<a class="lnk" href="${esc(link)}" target="_blank" rel="noopener">Открыть ${esc(host)} ↗</a>`:''}
-    ${ph.length?`<div class="ph">${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
+    ${links.length?`<div class="lks">${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
+    ${cov?`<img class="cov" src="${cov}" alt="Фото-пример" data-cover="1">`:''}
+    ${ph.length?`<p class="phl">Наши фото</p><div class="ph">${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
-  return `<div class="it${done?' done':''}"><div class="line"><span class="badge" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>
+  return `<div class="it${done?' done':''}"><div class="line">${cov?`<span class="badge cv" aria-hidden="true"><img src="${cov}" alt="">${done?`<span class="ck">${ic('check')}</span>`:''}</span>`:`<span class="badge" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
   <button type="button" class="main-btn" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="t">${esc(titleOf(it))}</span>${meta.length?`<span class="m">${meta.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>
   <button type="button" class="more" data-act="menu" data-id="${id}" aria-expanded="${menu}" aria-label="Действия">⋯</button></div>
   ${menu?`<div class="menu" role="menu">
-    <button type="button" role="menuitem" data-act="toggle" data-id="${id}">${ic(done?'back':'check')}${done?'Вернуть в «Хотим»':'Сходили'}</button>
-    <button type="button" role="menuitem" data-act="photo" data-id="${id}">${ic('camera')}Добавить фото</button>
+    <button type="button" role="menuitem" data-act="toggle" data-id="${id}">${ic(done?'back':'check')}${done?'Вернуть в «Хотим»':M[mode].done}</button>
+    <button type="button" role="menuitem" data-act="photo" data-id="${id}">${ic('camera')}Добавить наше фото</button>
     <button type="button" role="menuitem" data-act="edit" data-id="${id}">${ic('pen')}Изменить</button>
     <button type="button" role="menuitem" class="del" data-act="del" data-id="${id}">${ic('trash')}${confirmDel===it.id?'Точно удалить?':'Удалить'}</button></div>`:''}
   ${det}</div>`;
 }
 function render(){
   const q=st.q.toLowerCase();
-  const base=items.filter(it=>(!st.cat||it.category===st.cat)&&(!st.sea||it.season===st.sea||it.season==='Всесезонно')&&(!q||[it.title,it.raw,it.address,it.category].join(' ').toLowerCase().includes(q)));
+  const base=items.filter(it=>kindOf(it)===mode&&(!st.cat||it.category===st.cat)&&(!st.sea||it.season===st.sea||it.season==='Всесезонно')&&(!q||[it.title,it.raw,it.address,it.category].join(' ').toLowerCase().includes(q)));
   const n={want:base.filter(i=>i.status!=='done').length,done:base.filter(i=>i.status==='done').length,all:base.length};
-  for(const b of document.querySelectorAll('#tabs button')){const t=b.dataset.tab;b.textContent=({want:'Хотим',done:'Сходили',all:'Все'})[t]+' '+n[t];b.setAttribute('aria-pressed',st.tab===t);}
-  $('#navCount').textContent=items.filter(i=>i.status!=='done').length||'';
+  for(const b of document.querySelectorAll('#tabs button')){const t=b.dataset.tab;b.textContent=({want:'Хотим',done:M[mode].done,all:'Все'})[t]+' '+n[t];b.setAttribute('aria-pressed',st.tab===t);}
+  const wc=k=>items.filter(i=>kindOf(i)===k&&i.status!=='done').length||'';
+  $('#navCount').textContent=wc('plan');$('#navGiftCount').textContent=wc('gift');$('#tbCount').textContent=wc(mode);
   const list=base.filter(i=>st.tab==='all'||(st.tab==='done'?i.status==='done':i.status!=='done'));
-  $('#list').innerHTML=list.length?list.map(row).join(''):`<p class="empty">${items.length?'Под эти фильтры пока ничего нет.':'Пока пусто. Добавь первую идею во вкладке «Добавить».'}</p>`;
+  $('#list').innerHTML=list.length?list.map(row).join(''):`<p class="empty">${items.some(i=>kindOf(i)===mode)?'Под эти фильтры пока ничего нет.':esc(M[mode].empty)}</p>`;
 }
 
 // ---------- фото ----------
 function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b);});}
+const covOf=it=>{const c=String(it.cover||'');return c.length<=48000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(c)?c:'';};
+async function makeCover(file){
+  const bmp=await createImageBitmap(file);
+  for(const [max,q] of [[640,.72],[540,.66],[460,.6],[380,.55],[300,.5],[220,.45]]){
+    const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',q);if(d.length<=45000)return d;
+  }
+  return '';
+}
 async function shrink(file){
   try{
     const bmp=await createImageBitmap(file);
@@ -378,23 +466,27 @@ async function uploadPhotos(id,files,report){
 $('#addForm').addEventListener('submit',async ev=>{
   ev.preventDefault();if(busy)return;
   if(!API||!key){load();return;}
-  const raw=$('#fRaw').value.trim();let link=$('#fLink').value.trim();
-  const m=raw.match(/https?:\/\/\S+/);if(!link&&m)link=m[0];
-  if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
-  link=link.replace(/^http:\/\//i,'https://');
+  const raw=$('#fRaw').value.trim();
+  const links=[...new Set(readLinks('#fLinks').concat(raw.match(/https?:\/\/\S+/g)||[]).map(normLink).filter(Boolean))].slice(0,5);
+  const link=links.join('\n');
   if(!raw&&!link){setMsg('Напиши пару слов или вставь ссылку.',true);return;}
   busy=true;const btn=$('#addBtn');btn.disabled=true;setMsg('Сохраняю…');
-  const files=[...($('#fPhoto').files||[])];
+  const file=($('#fPhoto').files||[])[0];
   try{
-    const j=await apiPost({action:'add',item:{raw,link:https(link),category:pk.addCat,season:pk.addSea,createdBy:me}});
+    let cover='';if(file){setMsg('Сжимаю фото…');cover=await makeCover(file);setMsg('Сохраняю…');}
+    const j=await apiPost({action:'add',item:{raw,link,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
     putItem(j.item);
-    $('#addForm').reset();$('#fPhotoTxt').textContent='Добавить фото';pk.addCat='';pk.addSea='';renderPick('addCat');renderPick('addSea');
-    if(files.length){try{await uploadPhotos(j.item.id,files,t=>setMsg(t));}catch(e){setMsg('Идея сохранена, но фото не загрузилось. Добавь его через «⋯».',true);busy=false;btn.disabled=false;return;}}
-    setMsg('Добавлено! Она уже во вкладке «Наши планы».');
+    $('#addForm').reset();renderLinks('#fLinks',[]);$('#fPhotoTxt').textContent='Фото-пример';$('#fCovPrev').hidden=true;pk.addCat='';pk.addSea='';renderPick('addCat');renderPick('addSea');
+    setMsg(M[mode].ok);
   }catch(e){setMsg(failMsg(e),true);}
   finally{busy=false;btn.disabled=false;}
 });
-$('#fPhoto').addEventListener('change',e=>{const n=e.target.files.length;$('#fPhotoTxt').textContent=n?'Фото: '+n:'Добавить фото';});
+$('#fPhoto').addEventListener('change',e=>{const f=e.target.files[0],pv=$('#fCovPrev');if(pv.src.startsWith('blob:'))URL.revokeObjectURL(pv.src);
+  if(f){pv.src=URL.createObjectURL(f);pv.hidden=false;$('#fPhotoTxt').textContent='Заменить';}else{pv.hidden=true;$('#fPhotoTxt').textContent='Фото-пример';}});
+let eCover=null;
+function showECover(src){const pv=$('#eCovPrev');if(src){pv.src=src;pv.hidden=false;$('#eCovRm').hidden=false;$('#eCovTxt').textContent='Заменить';}else{pv.hidden=true;$('#eCovRm').hidden=true;$('#eCovTxt').textContent='Выбрать';}}
+$('#eCovIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#eCovTxt').textContent='Сжимаю…';try{eCover=await makeCover(f);showECover(eCover);}catch(err){showECover(covOf(items.find(i=>i.id===editId)||{}));}});
+$('#eCovRm').addEventListener('click',()=>{eCover='';showECover('');});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.tab=b.dataset.tab;render();}});
 $('#q').addEventListener('input',e=>{st.q=e.target.value;render();});
 document.addEventListener('click',e=>{
@@ -408,6 +500,7 @@ async function upd(id,fields){
   catch(e){putItem(prev);setStatus(failMsg(e));}
 }
 $('#list').addEventListener('click',e=>{
+  const cv=e.target.closest('img[data-cover]');if(cv){$('#lbImg').src=cv.src;$('#lb').classList.add('open');return;}
   const im=e.target.closest('img[data-img]');if(im){$('#lbImg').src=thumb(im.dataset.img,1600);$('#lb').classList.add('open');return;}
   const b=e.target.closest('button[data-act]');if(!b)return;
   const id=b.dataset.id,it=items.find(i=>i.id===id);if(!it)return;
@@ -416,7 +509,7 @@ $('#list').addEventListener('click',e=>{
   if(act==='menu'){menuId=menuId===id?'':id;confirmDel='';}
   if(act==='toggle'){menuId='';const done=it.status!=='done';upd(id,{status:done?'done':'want',doneAt:done?Date.now():0});return;}
   if(act==='photo'){menuId='';photoId=id;$('#photoPick').click();}
-  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=it.raw||'';$('#eLink').value=it.link||'';$('#eAddr').value=it.address||'';
+  if(act==='edit'){menuId='';editId=id;$('#eTitle').value=it.title||titleOf(it);$('#eRaw').value=it.raw||'';renderLinks('#eLinks',linksOf(it));eCover=null;showECover(covOf(it));$('#eAddr').value=it.address||'';
     pk.eCat=it.category||'';pk.eSea=it.season||'';renderPick('eCat');renderPick('eSea');$('#edit').classList.add('open');}
   if(act==='del'){
     if(confirmDel!==id){confirmDel=id;render();return;}
@@ -437,17 +530,18 @@ $('#lb').addEventListener('click',()=>$('#lb').classList.remove('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#edit').classList.remove('open');$('#lb').classList.remove('open');if(menuId){menuId='';render();}if(ddOpen){ddOpen=false;renderFilters();}}});
 $('#editForm').addEventListener('submit',e=>{
   e.preventDefault();const id=editId;if(!id)return;
-  let link=$('#eLink').value.trim().replace(/^http:\/\//i,'https://');
-  if(link&&!/^https:\/\//i.test(link))link='https://'+link;
-  const f={title:$('#eTitle').value.trim(),raw:$('#eRaw').value.trim(),link:https(link),address:$('#eAddr').value.trim(),category:pk.eCat,season:pk.eSea};
-  if(pk.eCat&&pk.eSea)f.needsSort=false;
+  const link=[...new Set(readLinks('#eLinks').map(normLink).filter(Boolean))].slice(0,5).join('\n');
+  const f={title:$('#eTitle').value.trim(),raw:$('#eRaw').value.trim(),link,address:$('#eAddr').value.trim(),category:pk.eCat,season:M[mode].seas?pk.eSea:''};
+  if(pk.eCat&&(pk.eSea||!M[mode].seas))f.needsSort=false;
+  if(eCover!==null)f.cover=eCover;
   $('#edit').classList.remove('open');upd(id,f);
 });
 
 // ---------- старт ----------
 for(const n of Object.keys(pk))renderPick(n);
+renderLinks('#fLinks',[]);
 $('#whoName').textContent=me||'Я';
-renderFilters();route();render();
+route();
 if(!key||!me)openSetup();else load();
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy&&key)load(true);},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key)load(true);});
