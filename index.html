@@ -63,7 +63,7 @@ button:disabled{opacity:.5;cursor:default}
 .covrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.covprev{width:64px;height:64px;object-fit:cover;border-radius:12px}
 .badge{overflow:hidden;position:relative}.badge img{width:100%;height:100%;object-fit:cover}.done .badge.cv{background:var(--pink)}.badge .ck{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 70%,transparent);color:#fff}
 .cov{width:100%;max-width:360px;max-height:220px;object-fit:cover;border-radius:12px;cursor:zoom-in}.phl{font-size:13px;color:var(--muted);margin:2px 0 0}
-.links{display:grid;gap:8px}.lrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}.lbtn{padding:0;width:44px;font-size:22px;line-height:1}.lbtn.add{background:var(--acc);color:var(--accInk)}
+.links{display:grid;gap:8px}.lrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}.lbtn{padding:0;width:44px;font-size:24px;line-height:1;display:grid;place-items:center;align-self:stretch}.lbtn.add{background:var(--acc);color:var(--accInk)}
 .lks{display:flex;flex-wrap:wrap;gap:6px}.lks a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--soft);color:var(--acc);font-weight:500;font-size:14px;text-decoration:none}.lks .ic{width:16px;height:16px}
 .msg{font-size:15px;margin:0;min-height:1em}
 .msg.err{color:var(--red)}
@@ -211,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">Версия 12 · планы и подарки</p>
+  <p class="hint" style="text-align:center">Версия 13 · планы и подарки</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -368,7 +368,7 @@ function titleOf(it){
   if(first)return first;
   const l=linksOf(it)[0];return l?plat(l):'Без названия';
 }
-function noteOf(it){const raw=String(it.raw||'');return it.title?raw:raw.split('\n').slice(1).join('\n').trim();}
+function noteOf(it){const raw=String(it.raw||'').trim();if(it.title)return raw===String(it.title).trim()?'':raw;return raw.split('\n').slice(1).join('\n').trim();}
 function hostOf(l){try{return l?new URL(l).hostname.replace(/^www\./,''):'';}catch(e){return '';}}
 const linksOf=it=>[...new Set(String(it.link||'').split(/\s+/).map(https).filter(Boolean))];
 function plat(l){
