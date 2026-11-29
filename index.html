@@ -134,7 +134,7 @@ body.drawer .scrim{opacity:1;pointer-events:auto}
 .tabbar .ic{width:22px;height:22px}.tbi{display:flex}
 .tabbar .n{position:absolute;top:4px;left:calc(50% + 10px);font-size:11px;background:var(--heart);color:#fff;border-radius:99px;padding:1px 6px}
 .tabbar .n:empty{display:none}
-main{padding-top:18px}
+main{padding-top:18px}main h1{display:none}
 .seg{flex:1 1 100%}.seg button{flex:1}.search{flex:1 1 100%}.dd{flex:1}.ddb{width:100%}.seas{width:100%;justify-content:space-between}.seas button{flex:1}}
 @media(prefers-reduced-motion:reduce){nav,.scrim{transition:none}}
 @media(prefers-reduced-motion:no-preference){.menu{animation:pop .12s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}}
@@ -157,7 +157,6 @@ main{padding-top:18px}
 <main>
 <section id="vAdd">
   <h1 id="addTitle">Новая идея</h1>
-  <p class="sub" id="addSub"></p>
   <form class="add card" id="addForm" autocomplete="off" novalidate>
     <div><p class="lab">Название</p><input id="fTitle" autocapitalize="sentences" placeholder="Например: каток на Стадионе Народовом" aria-label="Название"></div>
     <div><p class="lab">Описание (необязательно)</p><textarea id="fRaw" rows="2" placeholder="Детали, мысли, что взять с собой…" aria-label="Описание"></textarea></div>
@@ -166,8 +165,6 @@ main{padding-top:18px}
     <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
     <div id="fSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
     <div class="covrow"><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Фото-пример</span><input id="fPhoto" type="file" accept="image/*"></label><img id="fCovPrev" class="covprev" alt="" hidden></div>
-    <p class="hint">Фото-пример видно только в приложении, в Google Drive оно не сохраняется. Ваши фото добавляйте потом через «⋯».</p>
-    <p class="hint">Голосом: нажми микрофон на клавиатуре телефона и надиктуй.</p>
     <button class="main" id="addBtn" type="submit">Добавить идею</button>
     <p class="msg" id="addMsg" role="status"></p>
   </form>
@@ -214,7 +211,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 20</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 21</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -254,8 +251,8 @@ const SEAS=[['Зима','snow'],['Весна','flower'],['Лето','sun'],['О�
 const WHO=[['Владислав','heart'],['Алёна','heart']];
 const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart']];
 const M={
- plan:{cats:CATS,seas:true,addTitle:'Новая идея',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
- gift:{cats:GCATS,seas:false,addTitle:'Идея подарка',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники Sony',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
+ plan:{cats:CATS,seas:true,addTitle:'Добавить идею',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
+ gift:{cats:GCATS,seas:false,addTitle:'Добавить подарок',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники Sony',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
 };
 let mode='plan';
 const kindOf=it=>it.kind==='gift'?'gift':'plan';
@@ -331,6 +328,7 @@ function route(){
   if(nm!==mode){mode=nm;st.cat='';st.sea='';st.q='';$('#q').value='';setDefaults();openIds.clear();menuId='';ddOpen=false;}
   applyMode();
   const v=(r==='add'||r==='gift-add')?'add':'list';
+  $('#topTitle').textContent=v==='add'?M[mode].addTitle:M[mode].listTitle;
   $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';
   for(const a of document.querySelectorAll('#nav a[data-r]'))a.toggleAttribute('aria-current',a.dataset.r===r);
   for(const a of document.querySelectorAll('#nav a[aria-current]'))a.setAttribute('aria-current','page');
@@ -340,8 +338,8 @@ function route(){
 }
 function applyMode(){
   const c=M[mode];
-  $('#addTitle').textContent=c.addTitle;$('#addSub').textContent=c.addSub;$('#fTitle').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
-  $('#listTitle').textContent=c.listTitle;$('#topTitle').textContent=c.listTitle;
+  $('#addTitle').textContent=c.addTitle;$('#fTitle').placeholder=c.ph;$('#addBtn').textContent=c.addBtn;
+  $('#listTitle').textContent=c.listTitle;
   $('#fCatLab').textContent=c.catLab;$('#eCatLab').textContent=c.catLab;$('#fWhereWrap').hidden=!c.seas;$('#eWhereWrap').hidden=!c.seas;
   $('#fSeaWrap').hidden=!c.seas;$('#eSeaWrap').hidden=!c.seas;
   $('#tbAdd').href='#'+c.addR;$('#tbList').href='#'+c.listR;$('#tbListTxt').textContent=c.listTitle;$('#tbIc').innerHTML=ic(c.icon);
