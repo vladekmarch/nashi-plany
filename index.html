@@ -116,6 +116,7 @@ button:disabled{opacity:.5;cursor:default}
 .lb img{max-width:100%;max-height:88vh;border-radius:12px}
 .setup{background:var(--bg)}
 .setup .sheet{text-align:left}
+.drv{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--soft);color:var(--acc);font-weight:500;text-decoration:none}
 .setup .big{width:56px;height:56px;color:var(--heart);fill:var(--heart);stroke:none}
 @media(max-width:700px){
 .app{grid-template-columns:1fr;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -208,6 +209,7 @@ main{padding-top:18px}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
+  <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
 <input type="file" id="photoPick" accept="image/*" multiple hidden>
@@ -256,7 +258,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const https=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():'';
 const fid=v=>typeof v==='string'&&/^[\w-]{10,}$/.test(v)?v:'';
 const ls={get(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
-let key=ls.get('np_key'),me=ls.get('np_name'),items=[],menuId='',openId='',confirmDel='',ddOpen=false,editId='',photoId='',busy=false;
+let driveUrl=ls.get('np_drive'),key=ls.get('np_key'),me=ls.get('np_name'),items=[],menuId='',openId='',confirmDel='',ddOpen=false,editId='',photoId='',busy=false;
 try{items=JSON.parse(ls.get('np_items')||'[]');if(!Array.isArray(items))items=[];}catch(e){items=[];}
 const st={tab:'want',cat:'',sea:'',q:''};
 const pk={addCat:'',addSea:'',eCat:'',eSea:'',sWho:''};
@@ -275,7 +277,7 @@ function putItem(it){const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=i
 async function load(quiet){
   if(!API){setStatus('Приложение ещё не подключено к Google. Владислав скоро допилит.');return;}
   if(!key){openSetup();return;}
-  try{const j=await apiGet();items=Array.isArray(j.items)?j.items:[];saveCache();setStatus('');render();}
+  try{const j=await apiGet();items=Array.isArray(j.items)?j.items:[];if(typeof j.driveUrl==='string'&&/^https:\/\/drive\.google\.com\//.test(j.driveUrl)){driveUrl=j.driveUrl;ls.set('np_drive',driveUrl);}saveCache();setStatus('');render();}
   catch(e){
     if(String(e.message)==='key'){openSetup('Код не подошёл. Проверь и введи ещё раз.');return;}
     if(!quiet)setStatus(items.length?'Нет связи. Показываю сохранённую версию.':'Не получилось загрузить. Проверь интернет.');
@@ -340,7 +342,7 @@ $('#nav').addEventListener('click',e=>{if(e.target.closest('a'))closeDrawer();})
 window.addEventListener('hashchange',route);
 function openSetup(err){
   $('#sKey').value=key;const w=WHO.find(x=>x[0]===me);pk.sWho=w?me:'';$('#sName').value=w?'':me;renderPick('sWho');
-  $('#setupMsg').textContent=err||'';$('#setup').classList.add('open');
+  $('#setupMsg').textContent=err||'';const dl=$('#driveLink');dl.hidden=!driveUrl;if(driveUrl)dl.href=driveUrl;$('#setup').classList.add('open');
 }
 $('#setupForm').addEventListener('submit',e=>{
   e.preventDefault();const k=$('#sKey').value.trim(),n=$('#sName').value.trim()||pk.sWho;
