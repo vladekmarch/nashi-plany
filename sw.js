@@ -1,4 +1,4 @@
-const CACHE = 'np-v22';
+const CACHE = 'np-v23';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', e => {

@@ -209,7 +209,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 22</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 23</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -268,13 +268,19 @@ const pk={addCat:'Разное',addSea:'Всесезонно',eCat:'',eSea:'',sW
 const setDefaults=()=>{pk.addCat=mode==='plan'?'Разное':'';pk.addSea='Всесезонно';};
 
 // ---------- сервер ----------
+async function fetchJson(url,opts,ms){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{...opts,signal:ac.signal});return await r.json();}
+  catch(e){throw new Error(ac.signal.aborted?'timeout':'network');}
+  finally{clearTimeout(t);}
+}
 async function apiGet(){
-  const r=await fetch(API+'?k='+encodeURIComponent(key)+'&t='+Date.now());
-  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+  const j=await fetchJson(API+'?k='+encodeURIComponent(key)+'&t='+Date.now(),{},25000);
+  if(!j.ok)throw new Error(j.error||'error');return j;
 }
 async function apiPost(body){
-  const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,k:key})});
-  const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j;
+  const j=await fetchJson(API,{method:'POST',body:JSON.stringify({...body,k:key})},body.action==='photo'?90000:30000);
+  if(!j.ok)throw new Error(j.error||'error');return j;
 }
 function saveCache(){ls.set('np_items',JSON.stringify(items.slice(0,500)));}
 function putItem(it){const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.unshift(it);saveCache();render();}
@@ -290,7 +296,7 @@ async function load(quiet){
     if(!quiet)setStatus(items.length?'Нет связи. Показываю сохранённую версию.':'Не получилось загрузить. Проверь интернет.');
   }
 }
-function failMsg(e){const m=String(e&&e.message);return m==='key'?'Код доступа не подошёл.':m==='locked'?'Слишком много неверных попыток. Вход закрыт, пока Владислав не разблокирует его по ссылке из письма.':'Не сохранилось. Проверь интернет и попробуй ещё раз.';}
+function failMsg(e){const m=String(e&&e.message);if(m==='timeout'||m==='network')return 'Google не ответил. Проверь интернет: если идея не появилась в списке, добавь её ещё раз.';return m==='key'?'Код доступа не подошёл.':m==='locked'?'Слишком много неверных попыток. Вход закрыт, пока Владислав не разблокирует его по ссылке из письма.':'Не сохранилось. Проверь интернет и попробуй ещё раз.';}
 
 // ---------- выбор значков ----------
 function renderPick(name){
@@ -493,7 +499,16 @@ $('#addForm').addEventListener('submit',async ev=>{
   const file=($('#fPhoto').files||[])[0];
   try{
     let cover='';if(file){setMsg('Сжимаю фото…');cover=await makeCover(file);setMsg('Сохраняю…');}
-    const j=await apiPost({action:'add',item:{title,raw,link,address,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});
+    const started=Date.now();let j;
+    try{j=await apiPost({action:'add',item:{title,raw,link,address,cover,kind:mode,category:pk.addCat,season:M[mode].seas?pk.addSea:'',createdBy:me}});}
+    catch(e){
+      if(!['timeout','network'].includes(String(e.message)))throw e;
+      setMsg('Google отвечает медленно, проверяю, сохранилось ли…');
+      await load(true);
+      const found=items.find(i=>i.createdBy===me&&i.title===title&&Number(i.createdAt)>=started-120000);
+      if(!found)throw e;
+      j={item:found};
+    }
     putItem(j.item);
     $('#addForm').reset();renderLinks('#fLinks',[]);$('#fPhotoTxt').textContent='Фото-пример';$('#fCovPrev').hidden=true;setDefaults();renderPick('addCat');renderPick('addSea');
     setMsg(M[mode].ok);
