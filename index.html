@@ -102,7 +102,7 @@ button:disabled{opacity:.5;cursor:default}
 .tog input{position:absolute;opacity:0;width:1px;height:1px}.sw{flex:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .15s}
 .tog input:checked+.sw{background:var(--acc)}.tog input:checked+.sw::after{transform:translateX(20px)}.tog input:focus-visible+.sw{outline:3px solid var(--acc);outline-offset:2px}
-.badge.sec{background:light-dark(#efe6ff,#2e2547);color:light-dark(#6b3fd1,#c6b2ff)}.secret-tag{color:light-dark(#6b3fd1,#c6b2ff);font-weight:600}
+.secret-tag{color:var(--acc);font-weight:600}
 .mapbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.mapbar .seg{flex:1}.mapbar .seg button{flex:1}
 .locb{display:inline-flex;align-items:center;gap:8px;min-height:42px;background:var(--card);box-shadow:0 4px 14px -10px #0005}
 .mapbox{position:relative;z-index:0;height:min(58vh,560px);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -22px #0006;background:var(--soft);margin-bottom:12px}
@@ -236,7 +236,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 26</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 27</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -266,7 +266,7 @@ const P={
  pen:'<path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/>',
  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
  back:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',
- gift:'<path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/>',
+ quest:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".4" fill="currentColor"/>',gift:'<path d="M3.5 8.5h17v4h-17zM5 12.5V21h14v-8.5M12 8.5V21M12 8.5c-2-.2-5-1.4-4.6-3.5.4-2 3.2-1.5 4.6 3.5zm0 0c2-.2 5-1.4 4.6-3.5-.4-2-3.2-1.5-4.6 3.5z"/>',
  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'
 };
@@ -434,14 +434,14 @@ document.addEventListener('click',e=>{
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 function hiddenRow(it){
   const sea=it.season&&kindOf(it)==='plan'?`<span title="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`:'';
-  return `<div class="it${it.status==='done'?' done':''}"><div class="line"><span class="badge sec" aria-hidden="true">${ic('gift')}</span><div class="main-btn" style="cursor:default"><span class="t">Сюрприз</span><span class="m">от ${esc(it.createdBy||'партнёра')}${sea?'<span aria-hidden="true">·</span>'+sea:''}</span></div><span></span></div></div>`;
+  return `<div class="it${it.status==='done'?' done':''}"><div class="line"><span class="badge" aria-hidden="true">${ic('quest')}</span><div class="main-btn" style="cursor:default"><span class="t">Сюрприз</span><span class="m">от ${esc(it.createdBy||'партнёра')}${sea?'<span aria-hidden="true">·</span>'+sea:''}</span></div><span></span></div></div>`;
 }
 function row(it){
   if(it.hidden)return hiddenRow(it);
   const done=it.status==='done',mapUrl=isMaps(it.address)?normLink(it.address):'',mapHref=mapUrl,links=linksOf(it).filter(l=>l!==mapUrl),id=esc(it.id),cov=covOf(it);
   const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
   const meta=[];
-  if(it.secret)meta.push('<span class="secret-tag">сюрприз</span>');
+  if(it.secret&&it.status!=='done')meta.push('<span class="secret-tag">сюрприз</span>');
   if(it.category)meta.push(esc(it.category));
   if(it.season&&kindOf(it)==='plan')meta.push(`<span title="${esc(it.season)}" aria-label="${esc(it.season)}" style="display:inline-flex">${ic(seaIc(it.season))}</span>`);
   if(links.length)meta.push([...new Set(links.map(plat))].map(esc).join(', '));
