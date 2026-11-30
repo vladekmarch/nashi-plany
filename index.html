@@ -138,6 +138,8 @@ button:disabled{opacity:.5;cursor:default}
 .sheet label.file{display:inline-flex;color:var(--ink);font-size:15px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lb img{max-width:100%;max-height:88vh;border-radius:12px}
+.lbn{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0009;color:#fff;padding:4px 12px;border-radius:99px;font-size:14px}
+button.badge.cv{padding:0;border:0;cursor:zoom-in;min-height:0}
 .setup{background:var(--bg)}
 .setup .sheet{text-align:left}
 .drv{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--soft);color:var(--acc);font-weight:500;text-decoration:none}
@@ -238,10 +240,10 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 30</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 31</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
-<div class="over lb" id="lb"><img id="lbImg" alt=""></div>
+<div class="over lb" id="lb"><img id="lbImg" alt=""><span class="lbn" id="lbN" hidden></span></div>
 <input type="file" id="photoPick" accept="image/*" multiple hidden>
 
 <script src="config.js"></script>
@@ -457,10 +459,9 @@ function row(it){
     det=`<div class="det">${note?`<p class="note">${esc(note)}</p>`:''}
     ${!mapUrl&&it.address?`<p class="addr">Где: ${esc(it.address)}</p>`:''}
     ${(mapHref||links.length)?`<div class="lks">${mapHref?`<a href="${esc(mapHref)}" target="_blank" rel="noopener">${ic('pin')}Google Maps ↗</a>`:''}${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
-    ${(cov||ph.length)?`<div class="ph">${cov?`<img src="${cov}" alt="Фото-пример" data-cover="1">`:''}${ph.map(p=>`<img src="${thumb(p,240)}" alt="Фото" loading="lazy" referrerpolicy="no-referrer" data-img="${p}">`).join('')}</div>`:''}
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
-  return `<div class="it${done?' done':''}"><div class="line">${(cov||ph[0])?`<span class="badge cv" aria-hidden="true">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-img="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</span>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
+  return `<div class="it${done?' done':''}"><div class="line">${(cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-fid="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</button>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
   <button type="button" class="main-btn" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="t">${esc(titleOf(it))}</span>${meta.length?`<span class="m">${meta.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>
   <button type="button" class="more" data-act="menu" data-id="${id}" aria-expanded="${menu}" aria-label="Действия">⋯</button></div>
   ${menu?`<div class="menu" role="menu">
@@ -572,6 +573,7 @@ async function upd(id,fields){
   catch(e){putItem(prev);setStatus(failMsg(e));}
 }
 $('#list').addEventListener('click',e=>{
+  const gb=e.target.closest('[data-gal]');if(gb){const it=items.find(x=>x.id===gb.dataset.gal);if(it)openGallery(it);return;}
   const cv=e.target.closest('img[data-cover]');if(cv){$('#lbImg').src=cv.src;$('#lb').classList.add('open');return;}
   const im=e.target.closest('img[data-img]');if(im){$('#lbImg').src=thumb(im.dataset.img,1600);$('#lb').classList.add('open');return;}
   const b=e.target.closest('button[data-act]');if(!b)return;
@@ -598,7 +600,16 @@ $('#photoPick').addEventListener('change',async e=>{
 });
 $('#eCancel').addEventListener('click',()=>$('#edit').classList.remove('open'));
 $('#edit').addEventListener('click',e=>{if(e.target.id==='edit')$('#edit').classList.remove('open');});
-$('#lb').addEventListener('click',()=>$('#lb').classList.remove('open'));
+let gal=[],galI=0;
+function showGal(){$('#lbImg').src=gal[galI];$('#lbN').textContent=gal.length>1?(galI+1)+' / '+gal.length:'';$('#lbN').hidden=gal.length<2;}
+function openGallery(it){
+  const ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
+  gal=[...(covOf(it)?[covOf(it)]:[]),...ph.map(p=>thumb(p,1600))];if(!gal.length)return;galI=0;showGal();$('#lb').classList.add('open');
+}
+$('#lb').addEventListener('click',e=>{
+  if(gal.length>1&&e.target.id==='lbImg'){galI=(galI+1)%gal.length;showGal();return;}
+  $('#lb').classList.remove('open');gal=[];$('#lbN').hidden=true;
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#edit').classList.remove('open');$('#lb').classList.remove('open');if(menuId){menuId='';render();}if(ddOpen){ddOpen=false;renderFilters();}}});
 $('#editForm').addEventListener('submit',e=>{
   e.preventDefault();const id=editId;if(!id)return;
@@ -688,7 +699,7 @@ route();
 if(!key||!me)openSetup();else load();
 setInterval(()=>{if(document.visibilityState==='visible'&&!busy&&key)load(true);},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key)load(true);});
-document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.img&&!im.dataset.fb){im.dataset.fb='1';im.src='https://lh3.googleusercontent.com/d/'+im.dataset.img+'=w400';}},true);
+document.addEventListener('error',e=>{const im=e.target;const f=im.dataset&&(im.dataset.img||im.dataset.fid);if(im.tagName==='IMG'&&f&&!im.dataset.fb){im.dataset.fb='1';im.src='https://lh3.googleusercontent.com/d/'+f+'=w400';}},true);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload();});}
 }
