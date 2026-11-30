@@ -95,6 +95,7 @@ button:disabled{opacity:.5;cursor:default}
 .main-btn{all:unset;cursor:pointer;display:grid;gap:2px;min-height:40px;align-content:center}
 .main-btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it.open .t{white-space:normal;overflow-wrap:anywhere}
 .done .t{text-decoration:line-through;text-decoration-color:var(--acc);color:var(--muted)}
 .m{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden}
 .m .ic{width:15px;height:15px}
@@ -240,7 +241,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 31</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 32</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""><span class="lbn" id="lbN" hidden></span></div>
@@ -461,7 +462,7 @@ function row(it){
     ${(mapHref||links.length)?`<div class="lks">${mapHref?`<a href="${esc(mapHref)}" target="_blank" rel="noopener">${ic('pin')}Google Maps ↗</a>`:''}${links.map(l=>`<a href="${esc(l)}" target="_blank" rel="noopener">${plat(l)==='Google Maps'?ic('pin'):''}${esc(plat(l))} ↗</a>`).join('')}</div>`:''}
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
-  return `<div class="it${done?' done':''}"><div class="line">${(cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-fid="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</button>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
+  return `<div class="it${done?' done':''}${open?' open':''}"><div class="line">${(cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-fid="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</button>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
   <button type="button" class="main-btn" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="t">${esc(titleOf(it))}</span>${meta.length?`<span class="m">${meta.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>
   <button type="button" class="more" data-act="menu" data-id="${id}" aria-expanded="${menu}" aria-label="Действия">⋯</button></div>
   ${menu?`<div class="menu" role="menu">
