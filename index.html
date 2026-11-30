@@ -107,6 +107,7 @@ button:disabled{opacity:.5;cursor:default}
 .locb{display:inline-flex;align-items:center;gap:8px;min-height:42px;background:var(--card);box-shadow:0 4px 14px -10px #0005}
 .mapbox{position:relative;z-index:0;height:min(58vh,560px);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px -22px #0006;background:var(--soft);margin-bottom:12px}
 .pinwrap{background:none;border:0}
+.mapbox .leaflet-control-attribution{background:transparent!important;font-size:9px;opacity:.55;padding:0 6px}.mapbox .leaflet-control-attribution a{color:inherit}
 .pin{width:36px;height:36px;border-radius:50%;background:var(--card);border:3px solid var(--acc);display:grid;place-items:center;color:var(--ink);box-shadow:0 4px 10px -4px #0009;overflow:hidden}
 .pin img{width:100%;height:100%;object-fit:cover}.pin .ic{width:18px;height:18px}.pin.done{border-color:var(--muted);opacity:.7}
 .leaflet-popup-content{font:14px/1.4 Onest,system-ui,sans-serif;margin:12px 14px}.pp-t{font-weight:700;font-size:15px;margin:0 0 2px}.pp-m{color:#6b6178;margin:0 0 8px}
@@ -201,6 +202,7 @@ main{padding-top:18px}main h1{display:none}
 </section>
 <section id="vMap" hidden>
   <h1>Карта</h1>
+  <div class="filters" id="mapFilters"></div>
   <div class="mapbar">
     <div class="seg" id="mapTabs" role="group" aria-label="Что показывать"><button type="button" data-mt="want" aria-pressed="true">Хотим</button><button type="button" data-mt="all" aria-pressed="false">Все</button></div>
     <button type="button" class="locb" id="locBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>Где я</button>
@@ -236,7 +238,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 27</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 28</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -345,8 +347,8 @@ function renderFilters(){
   $('#seas').innerHTML=`<button type="button" data-sea="" aria-pressed="${!st.sea}" aria-label="Все сезоны">Все</button>`+SEAS.map(([n,k])=>`<button type="button" data-sea="${esc(n)}" aria-pressed="${st.sea===n}" title="${esc(n)}" aria-label="${esc(n)}">${ic(k)}</button>`).join('');
 }
 $('#ddb').addEventListener('click',()=>{ddOpen=!ddOpen;renderFilters();});
-$('#dd').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;ddOpen=false;renderFilters();render();});
-$('#seas').addEventListener('click',e=>{const b=e.target.closest('[data-sea]');if(!b)return;st.sea=b.dataset.sea;renderFilters();render();});
+$('#dd').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;st.cat=b.dataset.cat;ddOpen=false;mapFitted=false;renderFilters();render();});
+$('#seas').addEventListener('click',e=>{const b=e.target.closest('[data-sea]');if(!b)return;st.sea=b.dataset.sea;mapFitted=false;renderFilters();render();});
 
 // ---------- навигация ----------
 function route(){
@@ -360,7 +362,8 @@ function route(){
   applyMode();
   const v=r==='map'?'map':(r==='add'||r==='gift-add')?'add':'list';
   $('#topTitle').textContent=v==='map'?'Карта':v==='add'?M[mode].addTitle:M[mode].listTitle;
-  $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';$('#vMap').hidden=v!=='map';$('#tabbar').hidden=v==='map';
+  $('#vAdd').hidden=v!=='add';$('#vPlans').hidden=v!=='list';$('#vMap').hidden=v!=='map';
+  if(v==='map'){$('#mapFilters').append($('#dd'),$('#seas'));}else if($('#dd').parentNode.id==='mapFilters'){$('#tabs').before($('#dd'),$('#seas'));}$('#tabbar').hidden=v==='map';
   for(const a of document.querySelectorAll('#nav a[data-r]'))a.toggleAttribute('aria-current',a.dataset.r==='map'?v==='map':v!=='map'&&(a.dataset.r==='gifts')===(mode==='gift'));
   for(const a of document.querySelectorAll('#nav a[aria-current]'))a.setAttribute('aria-current','page');
   $('#tbAdd').toggleAttribute('aria-current',v==='add');$('#tbList').toggleAttribute('aria-current',v==='list');
@@ -627,8 +630,7 @@ const hasPt=i=>typeof i.lat==='number'&&typeof i.lng==='number'&&isFinite(i.lat)
 function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 const fmtKm=d=>d<1?Math.round(d*1000)+' м':d.toFixed(d<10?1:0).replace('.',',')+' км';
 function pinHtml(it){
-  const cov=covOf(it),ph=Array.isArray(it.photos)?it.photos.map(fid).filter(Boolean):[];
-  const inner=cov?`<img src="${cov}" alt="">`:ph[0]?`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer">`:ic(catIc(it.category));
+  const inner=ic(catIc(it.category));
   return `<span class="pin${it.status==='done'?' done':''}">${inner}</span>`;
 }
 function popupHtml(it){
@@ -642,18 +644,18 @@ async function renderMap(){
   try{await loadLeaflet();}catch(e){mapNote('Карта не загрузилась. Проверь интернет.');return;}
   if(!lmap){
     lmap=L.map('mapBox',{zoomControl:true}).setView([52.2297,21.0122],12);
+    lmap.attributionControl.setPrefix(false);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
     lmarkers=L.layerGroup().addTo(lmap);
   }
   setTimeout(()=>lmap.invalidateSize(),60);
   lmarkers.clearLayers();markerById={};
-  const plans=items.filter(i=>kindOf(i)==='plan'&&(mapTab==='all'||i.status!=='done'));
+  const plans=items.filter(i=>kindOf(i)==='plan'&&(mapTab==='all'||i.status!=='done')&&(!st.cat||i.category===st.cat)&&(!st.sea||i.season===st.sea||i.season==='Всесезонно'));
   const pts=plans.filter(hasPt);
   for(const it of pts){
     const mk=L.marker([it.lat,it.lng],{icon:L.divIcon({className:'pinwrap',html:pinHtml(it),iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-16]})});
     mk.bindPopup(()=>popupHtml(it));lmarkers.addLayer(mk);markerById[it.id]=mk;
   }
-  const noPt=plans.filter(i=>i.address&&!hasPt(i)).length;
   mapNote(pts.length?'':'Пока нет идей с точкой на карте.');
   if(pts.length&&!mapFitted){lmap.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(0.2),{maxZoom:15});mapFitted=true;}
   for(const b of document.querySelectorAll('#mapTabs button'))b.setAttribute('aria-pressed',b.dataset.mt===mapTab);
