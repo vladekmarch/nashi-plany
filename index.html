@@ -178,7 +178,7 @@ main{padding-top:18px}main h1{display:none}
     <div><p class="lab" id="fCatLab">Категория</p><div class="pick" data-pick="addCat"></div></div>
     <div id="fSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="addSea"></div></div>
     <div class="covrow"><label class="file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fPhotoTxt">Фото-пример</span><input id="fPhoto" type="file" accept="image/*"></label><img id="fCovPrev" class="covprev" alt="" hidden></div>
-    <label class="tog"><input type="checkbox" id="fShare" checked><span class="sw" aria-hidden="true"></span><span><b>Показать партнёру</b><br><small>Выключи, и это будет сюрприз</small></span></label>
+    <label class="tog"><input type="checkbox" id="fShare" checked><span class="sw" aria-hidden="true"></span><span><b>Показать партнёру</b></span></label>
     <button class="main" id="addBtn" type="submit">Добавить идею</button>
     <p class="msg" id="addMsg" role="status"></p>
   </form>
@@ -223,7 +223,7 @@ main{padding-top:18px}main h1{display:none}
   <div><p class="lab" id="eCatLab">Категория</p><div class="pick" data-pick="eCat"></div></div>
   <div id="eSeaWrap"><p class="lab">Сезон</p><div class="pick" data-pick="eSea"></div></div>
   <p class="msg err" id="eMsg"></p>
-  <label class="tog"><input type="checkbox" id="eShare" checked><span class="sw" aria-hidden="true"></span><span><b>Показать партнёру</b><br><small>Выключи, и это будет сюрприз</small></span></label>
+  <label class="tog"><input type="checkbox" id="eShare" checked><span class="sw" aria-hidden="true"></span><span><b>Показать партнёру</b></span></label>
   <div class="row2"><button type="button" id="eCancel">Отмена</button><button class="main" type="submit">Сохранить</button></div>
 </form></div>
 
@@ -236,7 +236,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 25</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 26</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""></div>
@@ -654,7 +654,7 @@ async function renderMap(){
     mk.bindPopup(()=>popupHtml(it));lmarkers.addLayer(mk);markerById[it.id]=mk;
   }
   const noPt=plans.filter(i=>i.address&&!hasPt(i)).length;
-  mapNote(!pts.length?'Пока нет идей с точкой на карте. Вставь ссылку Google Maps или адрес в поле «Где».':noPt?`Ещё ${noPt} с «Где», но без точки: адрес не удалось найти на карте.`:'');
+  mapNote(pts.length?'':'Пока нет идей с точкой на карте.');
   if(pts.length&&!mapFitted){lmap.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(0.2),{maxZoom:15});mapFitted=true;}
   for(const b of document.querySelectorAll('#mapTabs button'))b.setAttribute('aria-pressed',b.dataset.mt===mapTab);
   const sorted=myPos?pts.slice().sort((a,b)=>distKm(myPos,a)-distKm(myPos,b)):pts.slice().sort((a,b)=>titleOf(a).localeCompare(titleOf(b),'ru'));
@@ -663,14 +663,20 @@ async function renderMap(){
 }
 $('#mapTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;mapTab=b.dataset.mt;mapFitted=false;renderMap();});
 $('#nearList').addEventListener('click',e=>{const b=e.target.closest('[data-fly]');if(!b||!lmap)return;const mk=markerById[b.dataset.fly];if(!mk)return;window.scrollTo({top:0,behavior:'smooth'});lmap.setView(mk.getLatLng(),16);mk.openPopup();});
+function gotPos(p){
+  $('#locBtn').disabled=false;myPos={lat:p.coords.latitude,lng:p.coords.longitude};
+  if(lmap){if(meMarker)meMarker.remove();meMarker=L.circleMarker([myPos.lat,myPos.lng],{radius:9,color:'#fff',weight:3,fillColor:'#2b6cff',fillOpacity:1}).addTo(lmap).bindPopup('Ты здесь');lmap.setView([myPos.lat,myPos.lng],14);}
+  mapFitted=true;renderMap();
+}
+function posErr(e,retry){
+  if(retry&&e.code!==1){navigator.geolocation.getCurrentPosition(gotPos,e2=>posErr(e2,false),{enableHighAccuracy:false,timeout:20000,maximumAge:300000});return;}
+  $('#locBtn').disabled=false;
+  mapNote(e.code===1?'Нет доступа к геопозиции. На iPhone: Настройки → Конфиденциальность → Службы геолокации → Сайты Safari → «При использовании».':'Не получилось определить место, попробуй ещё раз.');
+}
 $('#locBtn').addEventListener('click',()=>{
-  if(!navigator.geolocation){mapNote('Этот браузер не умеет определять место.');return;}
-  $('#locBtn').disabled=true;
-  navigator.geolocation.getCurrentPosition(p=>{
-    $('#locBtn').disabled=false;myPos={lat:p.coords.latitude,lng:p.coords.longitude};
-    if(lmap){if(meMarker)meMarker.remove();meMarker=L.circleMarker([myPos.lat,myPos.lng],{radius:9,color:'#fff',weight:3,fillColor:'#2b6cff',fillOpacity:1}).addTo(lmap).bindPopup('Ты здесь');lmap.setView([myPos.lat,myPos.lng],14);}
-    renderMap();
-  },()=>{$('#locBtn').disabled=false;mapNote('Не получилось определить место. Разреши приложению доступ к геопозиции.');},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  if(!navigator.geolocation){mapNote('Этот телефон не даёт определить место.');return;}
+  $('#locBtn').disabled=true;mapNote('');
+  navigator.geolocation.getCurrentPosition(gotPos,e=>posErr(e,true),{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 });
 // ---------- старт ----------
 for(const n of Object.keys(pk))renderPick(n);
