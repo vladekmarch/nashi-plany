@@ -91,6 +91,7 @@ button:disabled{opacity:.5;cursor:default}
 .badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:var(--ink)}
 .done .badge{background:var(--acc);color:var(--accInk)}
 .badge.b-vlad{background:light-dark(#dbe5ff,#1e2a4f);color:light-dark(#2347c8,#a9bbff)}
+.badge.b-fam{background:light-dark(#dff3e4,#1f3a28);color:light-dark(#2e7d4f,#9fdcb4)}
 .badge.b-alena{background:light-dark(#ffd9d9,#4d1f22);color:light-dark(#c62828,#ff9c9c)}
 .main-btn{all:unset;cursor:pointer;display:grid;gap:2px;min-height:40px;align-content:center}
 .main-btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
@@ -241,7 +242,7 @@ main{padding-top:18px}main h1{display:none}
   <input id="sName" placeholder="Или впиши имя" aria-label="Имя">
   <button class="main" type="submit">Готово</button>
   <p class="msg err" id="setupMsg"></p>
-  <p class="hint" style="text-align:center">BusyaHub · версия 33</p>
+  <p class="hint" style="text-align:center">BusyaHub · версия 34</p>
   <a class="drv" id="driveLink" href="#" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h6l2 2h10V19H3z"/></svg>Наши фото в Google Drive ↗</a>
 </form></div>
 <div class="over lb" id="lb"><img id="lbImg" alt=""><span class="lbn" id="lbN" hidden></span></div>
@@ -279,7 +280,7 @@ const ic=(k,c)=>`<svg class="ic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="t
 const CATS=[['Активности','act'],['Еда и кафе','food'],['Пекарни и кофе','cup'],['Прогулки и места','pin'],['Культура','ticket'],['Поездки','plane'],['С друзьями','people'],['Дома','home'],['Разное','heart']];
 const SEAS=[['Зима','snow'],['Весна','flower'],['Лето','sun'],['Осень','leaf'],['Всесезонно','inf']];
 const WHO=[['Владислав','heart'],['Алёна','heart']];
-const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart']];
+const GCATS=[['Подарок Владу','gift'],['Подарок Алёне','gift'],['Общий подарок','heart'],['Семья','home']];
 const M={
  plan:{cats:CATS,seas:true,addTitle:'Добавить идею',addSub:'Пара слов, где это, ссылки и фото-пример. Категорию и сезон можно поменять потом.',ph:'Например: каток на Стадионе Народовом',listTitle:'Наши планы',done:'Сходили',addBtn:'Добавить идею',addR:'add',listR:'plans',icon:'list',empty:'Пока пусто. Добавь первую идею во вкладке «Добавить».',ok:'Добавлено! Она уже во вкладке «Наши планы».',where:'Где',catLab:'Категория'},
  gift:{cats:GCATS,seas:false,addTitle:'Добавить подарок',addSub:'Что подарить: пара слов, ссылка, фото-пример. Выбери, для кого подарок.',ph:'Например: наушники Sony',listTitle:'Идеи подарков',done:'Подарено',addBtn:'Добавить подарок',addR:'gift-add',listR:'gifts',icon:'gift',empty:'Пока пусто. Добавь первую идею подарка.',ok:'Добавлено в «Идеи подарков».',where:'Где купить',catLab:'Для кого'}
@@ -463,7 +464,7 @@ function row(it){
     <p class="meta">${it.createdBy?'Добавил(а) '+esc(it.createdBy)+' · ':''}${esc(when)}</p></div>`;
   }
   const sq=it.secret&&!done;
-  return `<div class="it${done?' done':''}${open?' open':''}"><div class="line">${sq?((cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${ic('quest')}</button>`:`<span class="badge" aria-hidden="true">${ic('quest')}</span>`):(cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-fid="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</button>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
+  return `<div class="it${done?' done':''}${open?' open':''}"><div class="line">${sq?((cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${ic('quest')}</button>`:`<span class="badge" aria-hidden="true">${ic('quest')}</span>`):(cov||ph[0])?`<button type="button" class="badge cv" data-gal="${id}" aria-label="Открыть фото">${cov?`<img src="${cov}" alt="">`:`<img src="${thumb(ph[0],120)}" alt="" referrerpolicy="no-referrer" data-fid="${ph[0]}">`}${done?`<span class="ck">${ic('check')}</span>`:''}</button>`:`<span class="badge${it.category==='Подарок Владу'?' b-vlad':it.category==='Подарок Алёне'?' b-alena':it.category==='Семья'?' b-fam':''}" aria-hidden="true">${ic(done?'check':catIc(it.category))}</span>`}
   <button type="button" class="main-btn" data-act="open" data-id="${id}" aria-expanded="${open}"><span class="t">${esc(titleOf(it))}</span>${meta.length?`<span class="m">${meta.join('<span aria-hidden="true">·</span>')}</span>`:''}</button>
   <button type="button" class="more" data-act="menu" data-id="${id}" aria-expanded="${menu}" aria-label="Действия">⋯</button></div>
   ${menu?`<div class="menu" role="menu">
